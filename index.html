@@ -1,0 +1,2885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>Yenuflex Rubber Products — ERP & Fixed Asset Inventory</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='url(%23g)' opacity='0.18'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='url(%23g)' stroke-width='3.5' stroke-dasharray='8 4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='24' fill='%23ffffff' letter-spacing='-1'%3EYF%3C/text%3E%3Ccircle cx='51' cy='13' r='5' fill='%2310b981' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<!-- Firebase Compat SDKs (Works reliably on both local file:// and https://) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --sidebar: #0b1222;
+    --sidebar-hover: #1e293b;
+    --sidebar-active: #2563eb;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-light: #dbeafe;
+    --success: #059669;
+    --success-bg: #d1fae5;
+    --warning: #d97706;
+    --warning-bg: #fef3c7;
+    --danger: #dc2626;
+    --danger-bg: #fee2e2;
+    --info: #0284c7;
+    --info-bg: #e0f2fe;
+    --radius: 11px;
+    --shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06);
+    --shadow-lg: 0 14px 35px rgba(15,23,42,.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===================== ADVANCED ANIMATED LOGIN SCREEN ===================== */
+  #loginOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at 18% 20%, #172554 0%, #0b1120 48%, #020617 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    transition: opacity .55s cubic-bezier(.4,0,.2,1), transform .55s cubic-bezier(.4,0,.2,1), visibility .55s;
+  }
+  #loginOverlay.hidden {
+    opacity: 0;
+    transform: scale(1.06);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #loginCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .login-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: .38;
+    pointer-events: none;
+    animation: floatOrb 12s ease-in-out infinite alternate;
+  }
+  .login-orb.orb1 { width: 380px; height: 380px; background: #2563eb; top: -90px; left: -80px; }
+  .login-orb.orb2 { width: 340px; height: 340px; background: #06b6d4; bottom: -100px; right: -70px; animation-delay: -4s; }
+  .login-orb.orb3 { width: 220px; height: 220px; background: #10b981; bottom: 20%; left: 15%; opacity: .22; animation-delay: -8s; }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(45px, -35px) scale(1.15); }
+  }
+
+  .login-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 430px;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 22px;
+    padding: 36px 32px 30px;
+    color: #f8fafc;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    animation: cardEntrance .7s cubic-bezier(.16, 1, .3, 1) forwards;
+  }
+  .login-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 22px;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(59,130,246,.7), rgba(6,182,212,.2), rgba(16,185,129,.6));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  @keyframes cardEntrance {
+    from { opacity: 0; transform: translateY(28px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .login-card.shake {
+    animation: shakeCard .42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes shakeCard {
+    10%, 90% { transform: translateX(-4px); }
+    20%, 80% { transform: translateX(7px); }
+    30%, 50%, 70% { transform: translateX(-8px); }
+    40%, 60% { transform: translateX(8px); }
+  }
+
+  .login-emblem {
+    width: 78px; height: 78px;
+    margin: 0 auto 16px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .emblem-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2.5px dashed rgba(56, 189, 248, 0.65);
+    animation: spinSlow 16s linear infinite;
+  }
+  .emblem-ring-inner {
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: #3b82f6;
+    border-bottom-color: #10b981;
+    animation: spinReverse 6s linear infinite;
+  }
+  .emblem-core {
+    width: 50px; height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 20px; color: #fff;
+    box-shadow: 0 0 24px rgba(37, 99, 235, 0.65);
+    letter-spacing: -0.5px;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+  .login-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .2px;
+    background: linear-gradient(90deg, #ffffff, #bae6fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .login-sub {
+    text-align: center;
+    font-size: 12.5px;
+    color: #94a3b8;
+    margin-top: 4px;
+    margin-bottom: 18px;
+  }
+  .login-sync-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    font-size: 11.5px;
+    color: #6ee7b7;
+    width: fit-content;
+    margin: 0 auto 22px;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: pulseLive 1.8s infinite;
+  }
+  @keyframes pulseLive {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 9px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .login-field {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .login-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+  .login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .login-input-icon {
+    position: absolute;
+    left: 13px;
+    font-size: 15px;
+    opacity: .75;
+    pointer-events: none;
+  }
+  .login-input {
+    width: 100%;
+    padding: 12px 42px 12px 40px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(2, 6, 23, 0.55);
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: all .22s ease;
+  }
+  .login-input:focus {
+    border-color: #38bdf8;
+    background: rgba(2, 6, 23, 0.8);
+    box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.2);
+  }
+  .login-eye {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 4px;
+  }
+  .login-eye:hover { color: #fff; }
+
+  .login-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+  .login-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .login-err {
+    display: none;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .login-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+    transition: transform .15s, box-shadow .2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .login-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(14, 165, 233, 0.55); }
+  .login-btn:active { transform: translateY(0); }
+  .login-btn.success-anim { background: linear-gradient(135deg, #059669, #10b981); }
+  .login-spinner {
+    width: 17px; height: 17px;
+    border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spinSlow .7s linear infinite;
+    display: none;
+  }
+  .login-footer-note {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  /* ===================== APP SHELL ===================== */
+  #appShell {
+    display: flex;
+    min-height: 100vh;
+    opacity: 0;
+    transition: opacity .45s ease;
+  }
+  #appShell.ready { opacity: 1; }
+
+  .sidebar {
+    width: 264px;
+    background: var(--sidebar);
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    z-index: 100;
+    transition: transform .25s ease;
+  }
+  .brand {
+    padding: 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 42px; height: 42px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 17px; color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(37,99,235,.45);
+  }
+  .brand-text h1 { font-size: 15px; font-weight: 700; color: #fff; }
+  .brand-text span { font-size: 11px; color: #94a3b8; display: block; margin-top: 2px; }
+  .nav { padding: 14px 10px; flex: 1; overflow-y: auto; }
+  .nav-group { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #64748b; padding: 12px 12px 6px; font-weight: 700; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all .15s;
+    margin-bottom: 3px;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+  .nav-item.active { background: var(--sidebar-active); color: #fff; font-weight: 600; box-shadow: 0 4px 12px rgba(37,99,235,.35); }
+  .nav-badge {
+    margin-left: auto;
+    background: rgba(239,68,68,.24);
+    color: #fca5a5;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+  .sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 10px; border-radius: 99px;
+    background: rgba(255,255,255,.07);
+    font-size: 11.5px; color: #e2e8f0;
+    margin-bottom: 8px;
+    cursor: pointer;
+    width: 100%;
+  }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
+  .sync-dot.syncing { background: #38bdf8; animation: pulseLive 1.2s infinite; }
+  .sync-dot.offline { background: #f59e0b; }
+  .sync-dot.error { background: #ef4444; }
+
+  .main {
+    margin-left: 264px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .menu-btn {
+    display: none;
+    background: none; border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 18px;
+  }
+  .page-title { font-size: 19px; font-weight: 700; color: var(--text); }
+  .page-sub { font-size: 12px; color: var(--text-muted); }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .content { padding: 22px 24px 40px; max-width: 1480px; width: 100%; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn .22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #1e40af; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #047857; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--surface-2); border-color: #cbd5e1; }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 7px; }
+  .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--primary); }
+  .kpi-card.green::before { background: var(--success); }
+  .kpi-card.amber::before { background: var(--warning); }
+  .kpi-card.red::before { background: var(--danger); }
+  .kpi-card.sky::before { background: var(--info); }
+  .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
+  .kpi-value { font-size: 23px; font-weight: 800; color: var(--text); margin-top: 6px; letter-spacing: -.4px; }
+  .kpi-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2);
+    flex-wrap: wrap;
+  }
+  .card-header h3 { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .card-body { padding: 18px; }
+
+  .alert-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    margin-bottom: 9px;
+    border: 1px solid transparent;
+    font-size: 13px;
+  }
+  .alert-item.danger { background: var(--danger-bg); border-color: #fecaca; color: #7f1d1d; }
+  .alert-item.warning { background: var(--warning-bg); border-color: #fde68a; color: #78350f; }
+  .alert-item.info { background: var(--info-bg); border-color: #bae6fd; color: #0c4a6e; }
+  .alert-item strong { display: block; font-size: 13px; }
+  .alert-item span { font-size: 12px; opacity: .9; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab {
+    padding: 7px 13px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tab:hover { border-color: var(--primary); color: var(--primary); }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .tab .cnt { display: inline-block; margin-left: 5px; background: rgba(0,0,0,.08); padding: 0 6px; border-radius: 99px; font-size: 11px; }
+  .tab.active .cnt { background: rgba(255,255,255,.22); }
+
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .input, .select, .textarea {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    font-family: inherit;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+  .search-input { flex: 1; min-width: 220px; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:hover td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .asset-thumb {
+    width: 38px; height: 38px; border-radius: 7px; object-fit: cover;
+    border: 1px solid var(--border); cursor: pointer; background: #e2e8f0;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  .asset-cell { display: flex; align-items: center; gap: 10px; }
+  .code-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #334155;
+    font-weight: 600;
+  }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .badge-green { background: var(--success-bg); color: #065f46; }
+  .badge-amber { background: var(--warning-bg); color: #92400e; }
+  .badge-red { background: var(--danger-bg); color: #991b1b; }
+  .badge-blue { background: var(--primary-light); color: #1e40af; }
+  .badge-gray { background: #e2e8f0; color: #475569; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,.58);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 13px;
+    width: 100%;
+    max-width: 760px;
+    max-height: 92vh;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal.modal-sm { max-width: 450px; }
+  .modal.modal-lg { max-width: 940px; }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h3 { font-size: 16px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+  .modal-close:hover { background: var(--bg); color: var(--text); }
+  .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+  .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface-2); display: flex; justify-content: flex-end; gap: 10px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; font-weight: 600; color: #334155; }
+  .form-group .input, .form-group .select, .form-group .textarea { width: 100%; }
+  .form-section-title {
+    grid-column: 1 / -1;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-top: 6px;
+  }
+  .photo-preview-box { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px dashed #cbd5e1; border-radius: 8px; background: var(--surface-2); }
+  .photo-preview-box img { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+  .detail-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kv-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .kv-box .k { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+  .kv-box .v { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+  .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 9px;
+    font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg);
+    display: flex; align-items: center; gap: 8px; animation: slideIn .2s ease;
+  }
+  .toast.success { background: #065f46; }
+  .toast.error { background: #991b1b; }
+  @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.86); display: none; align-items: center; justify-content: center; z-index: 500; cursor: zoom-out; padding: 20px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+
+  .qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .qr-label { border: 2px solid #0f172a; border-radius: 8px; padding: 12px; background: #fff; display: flex; gap: 12px; align-items: center; page-break-inside: avoid; }
+  .qr-label .qr-box svg { width: 72px; height: 72px; display: block; }
+  .qr-info { font-size: 11px; line-height: 1.35; }
+  .qr-info .co { font-weight: 800; font-size: 10px; text-transform: uppercase; color: #1d4ed8; }
+  .qr-info .cd { font-family: monospace; font-weight: 800; font-size: 13px; margin: 2px 0; }
+  .qr-info .nm { font-weight: 700; color: #0f172a; }
+
+  .fb-banner {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .fb-banner.show { display: flex; }
+
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; display: block; }
+    #loginOverlay, #appShell, .modal-backdrop, .toast-wrap, .lightbox { display: none !important; }
+    #printArea { display: block !important; padding: 10mm; color: #000; }
+    #printArea h1 { font-size: 18pt; margin-bottom: 4px; }
+    #printArea .p-meta { font-size: 9.5pt; color: #444; margin-bottom: 14px; border-bottom: 2px solid #111; padding-bottom: 8px; }
+    #printArea table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 10px; }
+    #printArea th, #printArea td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; }
+    #printArea th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #printArea .num { text-align: right; }
+    #printArea .p-kpi { display: flex; gap: 12px; margin-bottom: 14px; }
+    #printArea .p-kpi-box { flex: 1; border: 1px solid #94a3b8; padding: 8px; border-radius: 6px; }
+  }
+
+  @media (max-width: 960px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .menu-btn { display: inline-flex; }
+    .grid-2, .grid-equal, .form-grid { grid-template-columns: 1fr; }
+    .login-card { padding: 28px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== ADVANCED ANIMATED LOGIN OVERLAY ===================== -->
+<div id="loginOverlay">
+  <canvas id="loginCanvas"></canvas>
+  <div class="login-orb orb1"></div>
+  <div class="login-orb orb2"></div>
+  <div class="login-orb orb3"></div>
+
+  <div class="login-card" id="loginCard">
+    <div class="login-emblem">
+      <div class="emblem-ring"></div>
+      <div class="emblem-ring-inner"></div>
+      <div class="emblem-core">YF</div>
+    </div>
+    <div class="login-title">Yenuflex Rubber Products</div>
+    <div class="login-sub">ERP &amp; Fixed Asset Inventory Control Portal</div>
+
+    <div class="login-sync-status" id="loginSyncPill">
+      <span class="pulse-dot"></span>
+      <span id="loginSyncText">Connecting to Firebase Cloud...</span>
+    </div>
+
+    <div class="login-err" id="loginError"></div>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label>Username / පරිශීලක නාමය</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">👤</span>
+          <input type="text" class="login-input" id="loginUser" placeholder="admin" autocomplete="username" required>
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label>Password / මුරපදය</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">🔐</span>
+          <input type="password" class="login-input" id="loginPass" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" class="login-eye" onclick="toggleLoginPassword()" title="Show/Hide Password">👁️</button>
+        </div>
+      </div>
+
+      <div class="login-row">
+        <label><input type="checkbox" id="loginRemember" checked> Keep me signed in</label>
+        <span style="color:#38bdf8;font-size:11.5px;">Firebase Live Sync</span>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginSubmitBtn">
+        <span class="login-spinner" id="loginSpinner"></span>
+        <span id="loginBtnLabel">Unlock ERP System →</span>
+      </button>
+    </form>
+
+    <div class="login-footer-note">
+      Project: <strong>yenuflex-inventory</strong> &bull; Multi-Device Real-Time Cloud
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN ERP APPLICATION SHELL ===================== -->
+<div id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">YF</div>
+      <div class="brand-text">
+        <h1>Yenuflex Rubber</h1>
+        <span>ERP &amp; Asset Inventory</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">Overview</div>
+      <div class="nav-item active" data-view="dashboard">📊 Dashboard &amp; Analytics <span class="nav-badge" id="navAlertBadge" style="display:none">0</span></div>
+
+      <div class="nav-group">Inventory &amp; Operations</div>
+      <div class="nav-item" data-view="assets">🏭 Assets &amp; Mould Register</div>
+      <div class="nav-item" data-view="repairs">🔧 Repairs &amp; Maintenance</div>
+      <div class="nav-item" data-view="schedule">📅 Preventive Maintenance</div>
+      <div class="nav-item" data-view="suppliers">🤝 Suppliers &amp; Workshops</div>
+
+      <div class="nav-group">Reports &amp; Security</div>
+      <div class="nav-item" data-view="reports">🖨️ Reports &amp; QR Labels</div>
+      <div class="nav-item" data-view="audit">🛡️ Deletion Audit Log</div>
+      <div class="nav-item" data-view="settings">⚙️ Settings, Login &amp; Backup</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sync-pill" onclick="openFirebaseGuide()" title="Click for Firebase Sync Info">
+        <span class="sync-dot syncing" id="syncDot"></span>
+        <span id="syncStatusText">Connecting Firebase...</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Currency: <strong>LKR (Rs.)</strong></span>
+        <button class="btn btn-xs" style="background:rgba(239,68,68,.2);color:#fca5a5;" onclick="logoutERP()">🔒 Lock</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard &amp; Analytics</div>
+          <div class="page-sub" id="pageSub">Yenuflex Rubber Products — Real-Time Cloud Synced Inventory</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="openRepairModal()">🔧 Log Repair</button>
+        <button class="btn btn-primary btn-sm" onclick="openAssetModal()">＋ Add Asset</button>
+        <button class="btn btn-outline btn-sm" onclick="logoutERP()" title="Lock / Logout">🔒</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Firebase Permission/Setup Warning Banner -->
+      <div class="fb-banner" id="fbErrorBanner">
+        <div>
+          <strong>⚠️ Firebase Firestore Sync Warning:</strong>
+          <span id="fbErrorMsg">Could not connect to Firestore. Check Firestore Database &amp; Rules in Firebase Console.</span>
+        </div>
+        <button class="btn btn-danger btn-xs" onclick="openFirebaseGuide()">හදාගන්නා ආකාරය බලන්න</button>
+      </div>
+
+      <!-- 1. DASHBOARD -->
+      <section class="section active" id="view-dashboard">
+        <div class="kpi-grid" id="dashboardKpis"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Asset Valuation by Category (Purchase vs Net Book Value)</h3>
+              <span class="badge badge-blue">LKR (Rs.)</span>
+            </div>
+            <div class="card-body"><canvas id="chartCategoryVal" height="230"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>Actionable Alerts &amp; Warnings</h3>
+              <span class="badge badge-red" id="alertCountPill">0 Alerts</span>
+            </div>
+            <div class="card-body" id="alertsContainer" style="max-height:290px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-header"><h3>Cumulative Repair Spend by Category</h3></div>
+            <div class="card-body"><canvas id="chartRepairCat" height="210"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Asset Operational Status</h3></div>
+            <div class="card-body"><canvas id="chartStatus" height="210"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Maintenance Cost Assets (Repair vs Purchase Ratio)</h3>
+            <button class="btn btn-outline btn-xs" onclick="switchView('repairs')">View All Repairs →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset Code</th><th>Asset Name</th><th>Category</th>
+                  <th class="num">Purchase Cost</th><th class="num">Total Repairs</th>
+                  <th class="num">Repair %</th><th class="num">Net Book Value</th><th>Health</th>
+                </tr>
+              </thead>
+              <tbody id="topRepairBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ASSETS REGISTER -->
+      <section class="section" id="view-assets">
+        <div class="tabs" id="categoryTabs"></div>
+        <div class="card">
+          <div class="card-body" style="padding-bottom:10px;">
+            <div class="filter-bar">
+              <input type="text" class="input search-input" id="assetSearch" placeholder="Search by code, name, serial no, location, supplier, rubber product..." oninput="renderAssetsTable()">
+              <select class="select" id="assetStatusFilter" onchange="renderAssetsTable()">
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Under Repair">Under Repair</option>
+                <option value="Idle / Standby">Idle / Standby</option>
+                <option value="Scrapped / Disposed">Scrapped / Disposed</option>
+              </select>
+              <select class="select" id="assetSort" onchange="renderAssetsTable()">
+                <option value="code">Sort: Asset Code</option>
+                <option value="cost_desc">Sort: Highest Purchase Cost</option>
+                <option value="nbv_desc">Sort: Highest Book Value</option>
+                <option value="repair_desc">Sort: Highest Repair Spend</option>
+                <option value="date_desc">Sort: Newest Purchased</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportAssetsCSV()">⬇️ Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset</th><th>Category &amp; Location</th><th>Status</th><th>Purchased</th>
+                  <th class="num">Purchase Cost</th><th class="num">Repair Spend</th>
+                  <th class="num">Net Book Value</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assetsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. REPAIRS LOG -->
+      <section class="section" id="view-repairs">
+        <div class="kpi-grid" id="repairKpis"></div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Repairs &amp; Maintenance Ledger</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" class="input" id="repairSearch" placeholder="Search asset, workshop, parts..." oninput="renderRepairsTable()" style="width:220px;">
+              <button class="btn btn-outline btn-sm" onclick="exportRepairsCSV()">⬇️ Export CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="openRepairModal()">＋ Log New Repair</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Asset</th><th>Type</th><th>Issue &amp; Parts Replaced</th>
+                  <th>Workshop / Tech</th><th class="num">Downtime</th><th class="num">Total Cost</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="repairsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PREVENTIVE MAINTENANCE -->
+      <section class="section" id="view-schedule">
+        <div class="card">
+          <div class="card-header">
+            <h3>Preventive Maintenance, Warranty &amp; License Schedule</h3>
+            <span class="badge badge-amber">Color-coded by Urgency</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Urgency</th><th>Asset Code &amp; Name</th><th>Category</th>
+                  <th>Location / Custodian</th><th>Next Service Due</th><th>Warranty / License Expiry</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. SUPPLIERS & WORKSHOPS -->
+      <section class="section" id="view-suppliers">
+        <div class="card">
+          <div class="card-header">
+            <h3>Suppliers, Vendors &amp; Repair Workshops Directory</h3>
+            <button class="btn btn-primary btn-sm" onclick="openSupplierModal()">＋ Add Contact</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vendor / Workshop Name</th><th>Role</th><th>Contact Phone</th><th>Address / Notes</th>
+                  <th class="num">Assets</th><th class="num">Repairs</th><th class="num">Total Spend (Rs.)</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="suppliersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. REPORTS & QR LABELS -->
+      <section class="section" id="view-reports">
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-header"><h3>📄 Management A4 PDF Reports</h3></div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Print-ready A4 PDF reports for office filing, bank valuation, insurance, or management review.</p>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-primary" onclick="printManagementReport('FULL')">🖨️ Full Fixed Asset Valuation &amp; Depreciation Report (A4)</button>
+                <button class="btn btn-outline" onclick="printManagementReport('MOULDS_MACHINES')">🖨️ Moulds &amp; Factory Machinery Register (A4)</button>
+                <button class="btn btn-outline" onclick="printManagementReport('OFFICE')">🖨️ Office, IT &amp; Furniture Inventory Sheet (A4)</button>
+                <button class="btn btn-outline" onclick="printManagementReport('REPAIRS')">🖨️ Cumulative Repair &amp; Maintenance Cost Report (A4)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>🏷️ Printable Asset Tag &amp; QR Code Stickers</h3></div>
+            <div class="card-body">
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Print QR asset tags for moulds, presses, office computers, and tools.</p>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label>Filter Category for Tags</label>
+                <select class="select" id="qrCategoryFilter" onchange="renderQrPreview()">
+                  <option value="ALL">All Assets</option>
+                  <option value="Moulds">Moulds</option>
+                  <option value="Machinery">Machinery</option>
+                  <option value="Office & IT">Office &amp; IT</option>
+                  <option value="Furniture">Furniture</option>
+                  <option value="Vehicles & Handling">Vehicles &amp; Handling</option>
+                  <option value="Tools & Spares">Tools &amp; Spares</option>
+                </select>
+              </div>
+              <button class="btn btn-success" onclick="printQrLabels()">🖨️ Print Selected QR Asset Tags</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>QR Asset Tag Preview</h3></div>
+          <div class="card-body"><div class="qr-grid" id="qrPreviewGrid"></div></div>
+        </div>
+      </section>
+
+      <!-- 7. DELETION AUDIT LOG -->
+      <section class="section" id="view-audit">
+        <div class="card">
+          <div class="card-header">
+            <h3>🛡️ Permanent Deletion Audit Log (Cloud Synced)</h3>
+            <span class="badge badge-red">Tamper-Resistant Record</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date &amp; Time</th><th>Record Type</th><th>Code / Ref</th><th>Item Name</th><th class="num">Value</th><th>Reason Given</th></tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SETTINGS, LOGIN SECURITY & BACKUP -->
+      <section class="section" id="view-settings">
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-header"><h3>🏢 Company, Login &amp; PIN Security</h3></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label>Company Name</label>
+                  <input type="text" class="input" id="setCompanyName">
+                </div>
+                <div class="form-group">
+                  <label>Factory / Office Address</label>
+                  <input type="text" class="input" id="setCompanyAddress">
+                </div>
+                <div class="form-group">
+                  <label>Contact Phone</label>
+                  <input type="text" class="input" id="setCompanyPhone">
+                </div>
+                <div class="form-group">
+                  <label>High Repair Alert Threshold (%)</label>
+                  <input type="number" class="input" id="setRepairThreshold" min="5" max="100">
+                </div>
+                <div class="form-group">
+                  <label>Admin Delete PIN (Default: 1234)</label>
+                  <input type="password" class="input" id="setAdminPin" placeholder="Leave blank to keep current">
+                </div>
+                <div class="form-section-title">Login Credentials (Synced Across All Devices)</div>
+                <div class="form-group">
+                  <label>Login Username (Default: admin)</label>
+                  <input type="text" class="input" id="setLoginUser">
+                </div>
+                <div class="form-group">
+                  <label>New Login Password</label>
+                  <input type="password" class="input" id="setLoginPass" placeholder="Leave blank to keep current">
+                </div>
+              </div>
+              <div style="margin-top:16px;">
+                <button class="btn btn-primary" onclick="saveCompanySettings()">💾 Save &amp; Sync Settings to Firebase</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3>☁️ Firebase Cloud &amp; Data Backup</h3></div>
+            <div class="card-body">
+              <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:12px;margin-bottom:14px;font-size:12.5px;color:#1e3a8a;">
+                <strong>Connected Firebase Project:</strong> <code>yenuflex-inventory</code><br>
+                <strong>Mode:</strong> Real-Time Cloud Firestore Multi-Device Sync<br>
+                <span id="settingsSyncDetail">Listening for live updates...</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-success" onclick="downloadJSONBackup()">⬇️ Download Full Cloud Backup (.json)</button>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                  ⬆️ Restore Backup (.json) into Firebase
+                  <input type="file" accept=".json" style="display:none;" onchange="restoreJSONBackup(event)">
+                </label>
+                <button class="btn btn-outline" onclick="loadSampleDemoData()">🧪 Load Sample Factory Data (Moulds, Press, Office)</button>
+                <button class="btn btn-outline" onclick="openFirebaseGuide()">📘 Firebase Firestore Setup / Rules Guide</button>
+                <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
+                <button class="btn btn-danger btn-sm" onclick="requestPinAction('RESET_ALL', null)">🗑️ Clear All Cloud Data (PIN Required)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- ADD / EDIT ASSET MODAL -->
+<div class="modal-backdrop" id="assetModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="assetModalTitle">Add New Asset</h3>
+      <button class="modal-close" onclick="closeModal('assetModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="assetForm" class="form-grid" onsubmit="saveAsset(event)">
+        <input type="hidden" id="aId">
+        <div class="form-section-title">1. Core Identification</div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select class="select" id="aCategory" required onchange="onAssetCategoryChange()">
+            <option value="Moulds">Moulds</option>
+            <option value="Machinery">Machinery</option>
+            <option value="Office & IT">Office &amp; IT</option>
+            <option value="Furniture">Furniture</option>
+            <option value="Vehicles & Handling">Vehicles &amp; Handling</option>
+            <option value="Tools & Spares">Tools &amp; Spares</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Asset Code (Auto-generated) *</label>
+          <input type="text" class="input" id="aCode" required>
+        </div>
+        <div class="form-group full">
+          <label>Asset Name / Description *</label>
+          <input type="text" class="input" id="aName" required placeholder="e.g. 100-Ton Hydraulic Rubber Press / Engine Mount Mould #04">
+        </div>
+        <div class="form-group">
+          <label>Operational Status</label>
+          <select class="select" id="aStatus">
+            <option value="Active">Active</option>
+            <option value="Under Repair">Under Repair</option>
+            <option value="Idle / Standby">Idle / Standby</option>
+            <option value="Scrapped / Disposed">Scrapped / Disposed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location / Section / Rack</label>
+          <input type="text" class="input" id="aLocation" placeholder="e.g. Press Bay 1 / Mould Rack A-02 / Main Office">
+        </div>
+        <div class="form-group">
+          <label>Assigned Person / Operator</label>
+          <input type="text" class="input" id="aCustodian" placeholder="e.g. Operator Name / Accounts Desk">
+        </div>
+        <div class="form-group">
+          <label>Serial / Model / Plate Number</label>
+          <input type="text" class="input" id="aSerial" placeholder="Serial No. / Model / Vehicle Plate">
+        </div>
+
+        <div class="form-section-title">2. Purchase, Valuation &amp; Depreciation (LKR)</div>
+        <div class="form-group">
+          <label>Purchase Date *</label>
+          <input type="date" class="input" id="aPurchaseDate" required>
+        </div>
+        <div class="form-group">
+          <label>Purchase Cost (Rs.) *</label>
+          <input type="number" class="input" id="aPurchaseCost" min="0" step="0.01" required placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label>Installation / Transport Cost (Rs.)</label>
+          <input type="number" class="input" id="aInstallCost" min="0" step="0.01" value="0">
+        </div>
+        <div class="form-group">
+          <label>Supplier / Vendor</label>
+          <input type="text" class="input" id="aSupplier" placeholder="Supplier name">
+        </div>
+        <div class="form-group">
+          <label>Invoice / Bill Number</label>
+          <input type="text" class="input" id="aInvoiceNo" placeholder="INV-xxxx">
+        </div>
+        <div class="form-group">
+          <label>Useful Life (Years — Depreciation)</label>
+          <input type="number" class="input" id="aUsefulLife" min="1" max="50" value="8">
+        </div>
+        <div class="form-group">
+          <label>Estimated Salvage / Scrap Value (Rs.)</label>
+          <input type="number" class="input" id="aSalvage" min="0" step="0.01" value="0">
+        </div>
+        <div class="form-group">
+          <label>Warranty / Insurance Expiry Date</label>
+          <input type="date" class="input" id="aWarrantyEnd">
+        </div>
+        <div class="form-group">
+          <label>Next Preventive Service Due</label>
+          <input type="date" class="input" id="aNextService">
+        </div>
+
+        <div class="form-section-title" id="dynamicSectionTitle">3. Category Specific Details</div>
+        <div id="dynamicFieldsWrap" class="form-grid" style="grid-column:1/-1;"></div>
+
+        <div class="form-section-title">4. Photo &amp; Notes</div>
+        <div class="form-group full">
+          <div class="photo-preview-box">
+            <img id="aPhotoPreview" src="" style="display:none;">
+            <div style="flex:1;">
+              <label style="display:block;margin-bottom:6px;">Asset Photo (Auto-compressed for fast Firebase sync)</label>
+              <input type="file" accept="image/*" id="aPhotoInput" onchange="handlePhotoUpload(event)">
+              <button type="button" class="btn btn-outline btn-xs" style="margin-left:6px;" onclick="clearAssetPhoto()">Remove Photo</button>
+            </div>
+          </div>
+          <input type="hidden" id="aPhotoData">
+        </div>
+        <div class="form-group full">
+          <label>Remarks / Technical Notes</label>
+          <textarea class="textarea" id="aNotes" rows="2"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('assetModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('assetForm').requestSubmit()">☁️ Save to Firebase</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSET DETAIL MODAL -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="detailTitle">Asset Details</h3>
+      <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer" id="detailFooter"></div>
+  </div>
+</div>
+
+<!-- REPAIR MODAL -->
+<div class="modal-backdrop" id="repairModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="repairModalTitle">Log Repair / Maintenance</h3>
+      <button class="modal-close" onclick="closeModal('repairModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="repairForm" class="form-grid" onsubmit="saveRepair(event)">
+        <input type="hidden" id="rId">
+        <div class="form-group full">
+          <label>Select Asset *</label>
+          <select class="select" id="rAssetId" required></select>
+        </div>
+        <div class="form-group">
+          <label>Repair / Service Date *</label>
+          <input type="date" class="input" id="rDate" required>
+        </div>
+        <div class="form-group">
+          <label>Maintenance Type</label>
+          <select class="select" id="rType">
+            <option value="Breakdown Repair">Breakdown Repair</option>
+            <option value="Preventive Service">Preventive Service</option>
+            <option value="Mould Re-machining / Polishing">Mould Re-machining / Polishing</option>
+            <option value="Spare Part Replacement">Spare Part Replacement</option>
+            <option value="Electrical / Hydraulic Work">Electrical / Hydraulic Work</option>
+            <option value="IT / Software Service">IT / Software Service</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Parts Cost (Rs.)</label>
+          <input type="number" class="input" id="rPartsCost" min="0" step="0.01" value="0" oninput="updateRepairTotal()">
+        </div>
+        <div class="form-group">
+          <label>Labor / Workshop Charge (Rs.)</label>
+          <input type="number" class="input" id="rLaborCost" min="0" step="0.01" value="0" oninput="updateRepairTotal()">
+        </div>
+        <div class="form-group">
+          <label>Total Repair Cost (Rs.) *</label>
+          <input type="number" class="input" id="rTotalCost" min="0" step="0.01" required readonly style="background:#f1f5f9;font-weight:700;">
+        </div>
+        <div class="form-group">
+          <label>Downtime (Hours)</label>
+          <input type="number" class="input" id="rDowntime" min="0" step="0.5" value="0">
+        </div>
+        <div class="form-group">
+          <label>Workshop / Technician Name</label>
+          <input type="text" class="input" id="rWorkshop" placeholder="Workshop or In-house">
+        </div>
+        <div class="form-group">
+          <label>Bill / Voucher No.</label>
+          <input type="text" class="input" id="rBillNo">
+        </div>
+        <div class="form-group full">
+          <label>Issue Description &amp; Parts Replaced *</label>
+          <textarea class="textarea" id="rDesc" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Update Asset Status After Repair</label>
+          <select class="select" id="rUpdateStatus">
+            <option value="">— Keep Current Status —</option>
+            <option value="Active">Set to Active</option>
+            <option value="Under Repair">Set to Under Repair</option>
+            <option value="Idle / Standby">Set to Idle / Standby</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Update Next Service Due Date</label>
+          <input type="date" class="input" id="rNextService">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('repairModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('repairForm').requestSubmit()">☁️ Save Repair to Firebase</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPLIER MODAL -->
+<div class="modal-backdrop" id="supplierModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3 id="supplierModalTitle">Add Supplier / Workshop</h3>
+      <button class="modal-close" onclick="closeModal('supplierModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form id="supplierForm" class="form-grid" onsubmit="saveSupplier(event)">
+        <input type="hidden" id="sId">
+        <div class="form-group full"><label>Name *</label><input type="text" class="input" id="sName" required></div>
+        <div class="form-group full">
+          <label>Role</label>
+          <select class="select" id="sRole">
+            <option value="Mould Maker / Lathe Works">Mould Maker / Lathe Works</option>
+            <option value="Machinery Supplier">Machinery Supplier</option>
+            <option value="Repair Workshop / Electrician">Repair Workshop / Electrician</option>
+            <option value="Office & IT Vendor">Office &amp; IT Vendor</option>
+            <option value="Tools & Spares Dealer">Tools &amp; Spares Dealer</option>
+            <option value="Vehicle Service Center">Vehicle Service Center</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>Phone Number</label><input type="text" class="input" id="sPhone" placeholder="07x xxx xxxx"></div>
+        <div class="form-group full"><label>Address / Notes</label><textarea class="textarea" id="sNotes" rows="2"></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('supplierModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('supplierForm').requestSubmit()">☁️ Save Contact</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN AUTHORIZATION MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>🔒 Admin PIN Authorization</h3>
+      <button class="modal-close" onclick="closeModal('pinModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="pinMessage" style="font-size:13px;color:#7f1d1d;background:#fee2e2;padding:10px;border-radius:8px;margin-bottom:14px;"></p>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Reason for Deletion (ඉවත් කිරීමට හේතුව) *</label>
+        <input type="text" class="input" id="pinReason" placeholder="e.g. Scrapped, duplicate entry, sold...">
+      </div>
+      <div class="form-group">
+        <label>Admin PIN (Default: 1234) *</label>
+        <input type="password" class="input" id="pinInput" placeholder="••••" onkeydown="if(event.key==='Enter') confirmPinAction()">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('pinModal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmPinAction()">Authorize &amp; Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE SETUP GUIDE MODAL -->
+<div class="modal-backdrop" id="fbGuideModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>☁️ Firebase Firestore Real-Time Sync Setup Guide</h3>
+      <button class="modal-close" onclick="closeModal('fbGuideModal')">&times;</button>
+    </div>
+    <div class="modal-body" style="font-size:13.5px;line-height:1.65;">
+      <p style="margin-bottom:10px;">ඔබගේ <strong>yenuflex-inventory</strong> Firebase project එක දැනටමත් මෙම HTML එකට සම්බන්ධ කර ඇත. Data සැණෙකින් අනෙක් devices වලට sync වීමට Firebase Console එකේ මෙම පියවර 2 සම්පූර්ණ කර තිබිය යුතුය:</p>
+      <ol style="padding-left:20px;margin-bottom:14px;">
+        <li><strong>Firebase Console</strong> (<a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a>) වෙත ගොස් <strong>yenuflex-inventory</strong> project එක තෝරන්න.</li>
+        <li>වම් පැත්තේ <strong>Build → Firestore Database</strong> click කර, <strong>Create database</strong> ඔබා <strong>Start in test mode</strong> (හෝ පහත Rules) සක්‍රිය කරන්න.</li>
+      </ol>
+      <p style="font-weight:700;margin-bottom:6px;">Firestore Database → Rules tab එකේ තිබිය යුතු code එක:</p>
+      <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}</pre>
+      <p style="margin-top:10px;color:var(--text-muted);font-size:12px;">මෙය Publish කළ පසු ඔබ PC එකේ හෝ Phone එකේ add/edit/delete කරන ඕනෑම දෙයක් තත්පරයෙන් අනෙක් සියලුම devices වල auto-update වේ.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('fbGuideModal')">හරි, තේරුණා</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="Asset Preview">
+</div>
+
+<!-- PRINT AREA -->
+<div id="printArea"></div>
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ===================== 1. FIREBASE INITIALIZATION =====================
+const firebaseConfig = {
+  apiKey: "AIzaSyAYtyGhTwx-61r7T7M1jt5Qbq-BVvWp_h0",
+  authDomain: "yenuflex-inventory.firebaseapp.com",
+  projectId: "yenuflex-inventory",
+  storageBucket: "yenuflex-inventory.firebasestorage.app",
+  messagingSenderId: "991582404709",
+  appId: "1:991582404709:web:dff1cdfb84d438c6b3868c"
+};
+
+let db = null;
+let firebaseOnline = false;
+const COL_ASSETS    = 'yenuflex_assets';
+const COL_REPAIRS   = 'yenuflex_repairs';
+const COL_SUPPLIERS = 'yenuflex_suppliers';
+const COL_AUDIT     = 'yenuflex_audit_logs';
+const COL_META      = 'yenuflex_meta';
+const LOCAL_CACHE   = 'yenuflex_erp_cache_v3';
+const SESSION_KEY   = 'yenuflex_erp_auth_v3';
+
+const CATEGORIES = [
+  { key: 'Moulds', prefix: 'YNF-MLD', icon: '🔩', defaultLife: 10 },
+  { key: 'Machinery', prefix: 'YNF-MCH', icon: '⚙️', defaultLife: 12 },
+  { key: 'Office & IT', prefix: 'YNF-OFC', icon: '💻', defaultLife: 5 },
+  { key: 'Furniture', prefix: 'YNF-FRN', icon: '🪑', defaultLife: 10 },
+  { key: 'Vehicles & Handling', prefix: 'YNF-VEH', icon: '🚛', defaultLife: 8 },
+  { key: 'Tools & Spares', prefix: 'YNF-TLS', icon: '🛠️', defaultLife: 5 }
+];
+
+let state = {
+  settings: {
+    companyName: 'Yenuflex Rubber Products',
+    companyAddress: 'Dompe, Sri Lanka',
+    companyPhone: '',
+    repairThreshold: 30,
+    adminPin: '1234',
+    loginUser: 'admin',
+    loginPass: 'yenuflex123'
+  },
+  assets: [],
+  repairs: [],
+  suppliers: [],
+  auditLogs: []
+};
+
+let currentCategoryTab = 'ALL';
+let pendingPinAction = null;
+let chartInstances = {};
+let isAuthenticated = false;
+
+// ===================== 2. ANIMATED LOGIN BACKGROUND =====================
+(function initLoginCanvas() {
+  const canvas = document.getElementById('loginCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 48; i++) {
+    particles.push({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.55, vy: (Math.random() - 0.5) * 0.55,
+      r: Math.random() * 2 + 1
+    });
+  }
+
+  function animate() {
+    if (document.getElementById('loginOverlay').classList.contains('hidden')) {
+      requestAnimationFrame(animate);
+      return;
+    }
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(125, 211, 252, 0.55)';
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const q = particles[j];
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 130) * 0.22})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+function toggleLoginPassword() {
+  const inp = document.getElementById('loginPass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const user = document.getElementById('loginUser').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const remember = document.getElementById('loginRemember').checked;
+  const errEl = document.getElementById('loginError');
+  const card = document.getElementById('loginCard');
+  const btn = document.getElementById('loginSubmitBtn');
+  const spin = document.getElementById('loginSpinner');
+  const lbl = document.getElementById('loginBtnLabel');
+
+  errEl.style.display = 'none';
+  spin.style.display = 'inline-block';
+  lbl.textContent = 'Verifying Credentials...';
+
+  setTimeout(() => {
+    const validUser = (state.settings.loginUser || 'admin').toLowerCase();
+    const validPass = state.settings.loginPass || 'yenuflex123';
+
+    if (user.toLowerCase() === validUser && pass === validPass) {
+      spin.style.display = 'none';
+      btn.classList.add('success-anim');
+      lbl.textContent = '✓ Access Granted!';
+      isAuthenticated = true;
+      if (remember) localStorage.setItem(SESSION_KEY, '1');
+      else sessionStorage.setItem(SESSION_KEY, '1');
+
+      setTimeout(() => {
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('appShell').classList.add('ready');
+        renderAll();
+        toast('Welcome to Yenuflex Rubber Products ERP!', 'success');
+      }, 420);
+    } else {
+      spin.style.display = 'none';
+      lbl.textContent = 'Unlock ERP System →';
+      errEl.textContent = 'වැරදි Username හෝ Password එකක්! නැවත පරීක්ෂා කරන්න.';
+      errEl.style.display = 'block';
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+  }, 420);
+}
+
+function logoutERP() {
+  isAuthenticated = false;
+  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
+  const btn = document.getElementById('loginSubmitBtn');
+  btn.classList.remove('success-anim');
+  document.getElementById('loginBtnLabel').textContent = 'Unlock ERP System →';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('appShell').classList.remove('ready');
+}
+
+// ===================== 3. LOCAL CACHE & REAL-TIME FIREBASE SYNC =====================
+function loadLocalCache() {
+  try {
+    const raw = localStorage.getItem(LOCAL_CACHE);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+      if (Array.isArray(parsed.assets)) state.assets = parsed.assets;
+      if (Array.isArray(parsed.repairs)) state.repairs = parsed.repairs;
+      if (Array.isArray(parsed.suppliers)) state.suppliers = parsed.suppliers;
+      if (Array.isArray(parsed.auditLogs)) state.auditLogs = parsed.auditLogs;
+    }
+  } catch (e) { console.error(e); }
+}
+
+function saveLocalCache() {
+  try { localStorage.setItem(LOCAL_CACHE, JSON.stringify(state)); } catch (e) {}
+}
+
+function setSyncStatus(mode, text) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncStatusText');
+  const loginTxt = document.getElementById('loginSyncText');
+  const detail = document.getElementById('settingsSyncDetail');
+  if (dot) dot.className = 'sync-dot ' + mode;
+  if (lbl) lbl.textContent = text;
+  if (loginTxt) loginTxt.textContent = text;
+  if (detail) detail.textContent = text + ' (' + new Date().toLocaleTimeString() + ')';
+}
+
+function showFirebaseError(err) {
+  const banner = document.getElementById('fbErrorBanner');
+  const msg = document.getElementById('fbErrorMsg');
+  let human = err?.message || 'Firestore connection error';
+  if (err?.code === 'permission-denied') {
+    human = 'Firebase Firestore Rules අවසරය නොමැත (permission-denied). Rules සකසන්න.';
+  } else if (err?.code === 'failed-precondition' || err?.code === 'not-found') {
+    human = 'Firebase Console එකේ Firestore Database එක සාදා නැත. Create Database කරන්න.';
+  }
+  msg.textContent = human;
+  banner.classList.add('show');
+  setSyncStatus('error', 'Firestore Error — Click Help');
+}
+
+function initFirebaseRealtime() {
+  if (typeof firebase === 'undefined') {
+    setSyncStatus('offline', 'Offline Mode (SDK Unavailable)');
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+
+    // Enable offline persistence for multi-device / offline queueing
+    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+      console.warn('Offline persistence note:', err.code);
+    });
+
+    const handleSnapErr = err => {
+      console.error('Firestore snapshot error:', err);
+      firebaseOnline = false;
+      showFirebaseError(err);
+    };
+
+    const markSynced = () => {
+      firebaseOnline = true;
+      document.getElementById('fbErrorBanner').classList.remove('show');
+      setSyncStatus('', 'Firebase Live Sync Active ✓');
+      saveLocalCache();
+      if (isAuthenticated) renderAll();
+    };
+
+    // 1. Live Settings Listener
+    db.collection(COL_META).doc('settings').onSnapshot(doc => {
+      if (doc.exists) {
+        state.settings = { ...state.settings, ...doc.data() };
+        saveLocalCache();
+        if (isAuthenticated) {
+          document.getElementById('pageSub').textContent = (state.settings.companyName || 'Yenuflex Rubber Products') + ' — Real-Time Cloud Synced';
+        }
+      } else {
+        // Initialize default settings doc in cloud once
+        db.collection(COL_META).doc('settings').set(state.settings, { merge: true }).catch(() => {});
+      }
+      markSynced();
+    }, handleSnapErr);
+
+    // 2. Live Assets Listener (instant cross-device updates)
+    db.collection(COL_ASSETS).onSnapshot(snap => {
+      const list = [];
+      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.assets = list;
+      markSynced();
+    }, handleSnapErr);
+
+    // 3. Live Repairs Listener
+    db.collection(COL_REPAIRS).onSnapshot(snap => {
+      const list = [];
+      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.repairs = list;
+      markSynced();
+    }, handleSnapErr);
+
+    // 4. Live Suppliers Listener
+    db.collection(COL_SUPPLIERS).onSnapshot(snap => {
+      const list = [];
+      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      state.suppliers = list;
+      markSynced();
+    }, handleSnapErr);
+
+    // 5. Live Audit Logs Listener
+    db.collection(COL_AUDIT).onSnapshot(snap => {
+      const list = [];
+      snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      state.auditLogs = list;
+      markSynced();
+    }, handleSnapErr);
+
+  } catch (err) {
+    console.error('Firebase init failed:', err);
+    showFirebaseError(err);
+  }
+}
+
+async function fbSetDoc(col, docId, data) {
+  setSyncStatus('syncing', 'Syncing to Firebase...');
+  if (!db) { saveLocalCache(); return; }
+  try {
+    await db.collection(col).doc(docId).set({ ...data, _updatedAt: Date.now() });
+    setSyncStatus('', 'Firebase Live Sync Active ✓');
+  } catch (err) {
+    console.error('Write error:', err);
+    showFirebaseError(err);
+    toast('Saved locally — Firebase write failed: ' + err.code, 'error');
+  }
+}
+
+async function fbDeleteDoc(col, docId) {
+  setSyncStatus('syncing', 'Deleting from Firebase...');
+  if (!db) { saveLocalCache(); return; }
+  try {
+    await db.collection(col).doc(docId).delete();
+    setSyncStatus('', 'Firebase Live Sync Active ✓');
+  } catch (err) {
+    console.error('Delete error:', err);
+    showFirebaseError(err);
+    toast('Firebase delete error: ' + err.code, 'error');
+  }
+}
+
+// ===================== UTILITIES =====================
+function fmtRs(val) {
+  return 'Rs. ' + (Number(val) || 0).toLocaleString('en-LK', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+}
+function uid(prefix) {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const target = new Date(dateStr + 'T00:00:00');
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.round((target - now) / 86400000);
+}
+function getAssetCapCost(a) { return (Number(a.purchaseCost) || 0) + (Number(a.installCost) || 0); }
+function getAssetRepairTotal(assetId) {
+  return state.repairs.filter(r => r.assetId === assetId).reduce((s, r) => s + (Number(r.totalCost) || 0), 0);
+}
+function getAssetDepreciation(a) {
+  const capCost = getAssetCapCost(a);
+  const salvage = Math.min(Number(a.salvage) || 0, capCost);
+  const life = Math.max(Number(a.usefulLife) || 5, 1);
+  const depreciable = Math.max(capCost - salvage, 0);
+  const annualDep = depreciable / life;
+  if (!a.purchaseDate) return { capCost, annualDep, accDep: 0, nbv: capCost, yearsUsed: 0 };
+  const pDate = new Date(a.purchaseDate + 'T00:00:00');
+  const yearsUsed = Math.max((new Date() - pDate) / (365.25 * 86400000), 0);
+  const accDep = a.status === 'Scrapped / Disposed' ? depreciable : Math.min(annualDep * yearsUsed, depreciable);
+  const nbv = Math.max(capCost - accDep, salvage);
+  return { capCost, annualDep, accDep, nbv, yearsUsed };
+}
+function statusBadge(status) {
+  if (status === 'Active') return '<span class="badge badge-green">Active</span>';
+  if (status === 'Under Repair') return '<span class="badge badge-red">Under Repair</span>';
+  if (status === 'Idle / Standby') return '<span class="badge badge-amber">Idle / Standby</span>';
+  return '<span class="badge badge-gray">' + escapeHtml(status) + '</span>';
+}
+function toast(msg, type = '') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3200);
+}
+function generateNextCode(category) {
+  const catObj = CATEGORIES.find(c => c.key === category) || { prefix: 'YNF-AST' };
+  const prefix = catObj.prefix + '-';
+  let maxNum = 0;
+  state.assets.forEach(a => {
+    if (a.code && a.code.startsWith(prefix)) {
+      const num = parseInt(a.code.slice(prefix.length), 10);
+      if (!isNaN(num) && num > maxNum) maxNum = num;
+    }
+  });
+  return prefix + String(maxNum + 1).padStart(3, '0');
+}
+
+// ===================== NAVIGATION =====================
+const VIEW_META = {
+  dashboard: ['Dashboard & Analytics', 'Real-Time Cloud Synced Factory & Office Overview'],
+  assets:    ['Assets & Mould Register', 'Moulds, Machinery, Office IT, Furniture, Vehicles & Tools'],
+  repairs:   ['Repairs & Maintenance Log', 'Track Breakdown Costs, Parts Replaced & Downtime'],
+  schedule:  ['Preventive Maintenance Schedule', 'Upcoming Services, Warranties & Insurance Renewals'],
+  suppliers: ['Suppliers & Repair Workshops', 'Auto-compiled Vendor Spend & Contact Directory'],
+  reports:   ['Reports & QR Asset Tags', 'Print A4 Management PDFs & Asset Code Stickers'],
+  audit:     ['Deletion Audit Log', 'PIN-Protected Accountability Record'],
+  settings:  ['Settings, Login & Backup', 'Company Profile, Login Password, PIN & Firebase Sync']
+};
+
+function switchView(view) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === view));
+  document.getElementById('pageTitle').textContent = VIEW_META[view][0];
+  document.getElementById('pageSub').textContent = (state.settings.companyName || 'Yenuflex Rubber Products') + ' — ' + VIEW_META[view][1];
+  document.getElementById('sidebar').classList.remove('open');
+
+  if (view === 'dashboard') renderDashboard();
+  if (view === 'assets') renderAssetsView();
+  if (view === 'repairs') renderRepairsView();
+  if (view === 'schedule') renderScheduleView();
+  if (view === 'suppliers') renderSuppliersView();
+  if (view === 'reports') renderQrPreview();
+  if (view === 'audit') renderAuditView();
+  if (view === 'settings') renderSettingsView();
+}
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+document.querySelectorAll('.nav-item').forEach(item => item.addEventListener('click', () => switchView(item.dataset.view)));
+
+// ===================== ALERTS ENGINE =====================
+function computeAlerts() {
+  const alerts = [];
+  const threshold = Number(state.settings.repairThreshold) || 30;
+  state.assets.forEach(a => {
+    if (a.status === 'Scrapped / Disposed') return;
+    if (a.status === 'Under Repair') {
+      alerts.push({ level: 'danger', title: `Under Repair: ${a.code} — ${a.name}`, msg: `Location: ${a.location || 'N/A'}`, assetId: a.id });
+    }
+    const svcDays = daysUntil(a.nextService);
+    if (svcDays !== null && svcDays < 0) {
+      alerts.push({ level: 'danger', title: `Service Overdue (${Math.abs(svcDays)}d): ${a.code}`, msg: `${a.name} was due on ${a.nextService}.`, assetId: a.id });
+    } else if (svcDays !== null && svcDays <= 14) {
+      alerts.push({ level: 'warning', title: `Service Due in ${svcDays}d: ${a.code}`, msg: `${a.name} scheduled on ${a.nextService}.`, assetId: a.id });
+    }
+    const warDays = daysUntil(a.warrantyEnd);
+    if (warDays !== null && warDays >= 0 && warDays <= 30) {
+      alerts.push({ level: 'info', title: `Warranty / License Expiring (${warDays}d): ${a.code}`, msg: `${a.name} expires on ${a.warrantyEnd}.`, assetId: a.id });
+    }
+    const cap = getAssetCapCost(a), rep = getAssetRepairTotal(a.id);
+    if (cap > 0 && (rep / cap) * 100 >= threshold) {
+      alerts.push({ level: 'warning', title: `High Repair Spend (${((rep/cap)*100).toFixed(1)}%): ${a.code}`, msg: `${a.name} — Repairs ${fmtRs(rep)} vs Purchase ${fmtRs(cap)}.`, assetId: a.id });
+    }
+  });
+  return alerts;
+}
+
+// ===================== 1. DASHBOARD =====================
+function renderDashboard() {
+  let totalCap = 0, totalNbv = 0, totalRep = 0, activeCount = 0;
+  state.assets.forEach(a => {
+    const dep = getAssetDepreciation(a);
+    totalCap += dep.capCost; totalNbv += dep.nbv;
+    if (a.status === 'Active') activeCount++;
+  });
+  state.repairs.forEach(r => totalRep += (Number(r.totalCost) || 0));
+  const alerts = computeAlerts();
+
+  const navBadge = document.getElementById('navAlertBadge');
+  if (alerts.length > 0) { navBadge.style.display = 'inline-block'; navBadge.textContent = alerts.length; }
+  else navBadge.style.display = 'none';
+
+  document.getElementById('dashboardKpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Total Fixed Assets</div>
+      <div class="kpi-value">${state.assets.length}</div>
+      <div class="kpi-meta">${activeCount} Active &bull; ${state.assets.filter(a=>a.category==='Moulds').length} Moulds &bull; ${state.assets.filter(a=>a.category==='Machinery').length} Machines</div>
+    </div>
+    <div class="kpi-card sky">
+      <div class="kpi-label">Total Purchase Cost</div>
+      <div class="kpi-value">${fmtRs(totalCap)}</div>
+      <div class="kpi-meta">Capitalized acquisition value</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Current Net Book Value</div>
+      <div class="kpi-value">${fmtRs(totalNbv)}</div>
+      <div class="kpi-meta">After straight-line depreciation</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Cumulative Repair Spend</div>
+      <div class="kpi-value">${fmtRs(totalRep)}</div>
+      <div class="kpi-meta">${state.repairs.length} logged maintenance jobs</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Active Alerts</div>
+      <div class="kpi-value">${alerts.length}</div>
+      <div class="kpi-meta">Service, warranty &amp; repair flags</div>
+    </div>
+  `;
+
+  document.getElementById('alertCountPill').textContent = `${alerts.length} Alert${alerts.length===1?'':'s'}`;
+  const alertsEl = document.getElementById('alertsContainer');
+  if (!state.assets.length) {
+    alertsEl.innerHTML = `<div style="text-align:center;padding:24px;">
+      <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;">තවම කිසිදු Asset එකක් ඇතුළත් කර නැත.</p>
+      <button class="btn btn-primary btn-sm" onclick="openAssetModal()">＋ Add First Asset</button>
+      <button class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="loadSampleDemoData()">🧪 Load Sample Data</button>
+    </div>`;
+  } else if (!alerts.length) {
+    alertsEl.innerHTML = `<div style="text-align:center;padding:30px;color:var(--success);font-weight:600;">✅ All assets healthy — no overdue services or alerts!</div>`;
+  } else {
+    alertsEl.innerHTML = alerts.map(al => `
+      <div class="alert-item ${al.level}" style="cursor:pointer" onclick="openAssetDetail('${al.assetId}')">
+        <div>${al.level==='danger'?'🚨':al.level==='warning'?'⚠️':'ℹ️'}</div>
+        <div><strong>${escapeHtml(al.title)}</strong><span>${escapeHtml(al.msg)}</span></div>
+      </div>
+    `).join('');
+  }
+
+  renderDashboardCharts();
+
+  const ranked = state.assets.map(a => {
+    const dep = getAssetDepreciation(a);
+    const rep = getAssetRepairTotal(a.id);
+    const pct = dep.capCost > 0 ? (rep / dep.capCost) * 100 : 0;
+    return { a, dep, rep, pct };
+  }).sort((x, y) => y.rep - x.rep).slice(0, 6);
+
+  const thresh = Number(state.settings.repairThreshold) || 30;
+  document.getElementById('topRepairBody').innerHTML = ranked.length ? ranked.map(x => `
+    <tr style="cursor:pointer" onclick="openAssetDetail('${x.a.id}')">
+      <td><span class="code-chip">${escapeHtml(x.a.code)}</span></td>
+      <td><strong>${escapeHtml(x.a.name)}</strong></td>
+      <td>${escapeHtml(x.a.category)}</td>
+      <td class="num">${fmtRs(x.dep.capCost)}</td>
+      <td class="num" style="font-weight:700;color:${x.rep>0?'#b45309':'#64748b'}">${fmtRs(x.rep)}</td>
+      <td class="num">${x.pct.toFixed(1)}%</td>
+      <td class="num">${fmtRs(x.dep.nbv)}</td>
+      <td>${x.pct >= thresh ? '<span class="badge badge-red">High Spend</span>' : x.pct >= thresh/2 ? '<span class="badge badge-amber">Monitor</span>' : '<span class="badge badge-green">Healthy</span>'}</td>
+    </tr>
+  `).join('') : `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No assets recorded yet.</td></tr>`;
+}
+
+function renderDashboardCharts() {
+  if (typeof Chart === 'undefined') return;
+  const labels = CATEGORIES.map(c => c.key);
+  const capData = labels.map(cat => state.assets.filter(a=>a.category===cat).reduce((s,a)=>s+getAssetCapCost(a), 0));
+  const nbvData = labels.map(cat => state.assets.filter(a=>a.category===cat).reduce((s,a)=>s+getAssetDepreciation(a).nbv, 0));
+  const repData = labels.map(cat => {
+    const ids = new Set(state.assets.filter(a=>a.category===cat).map(a=>a.id));
+    return state.repairs.filter(r=>ids.has(r.assetId)).reduce((s,r)=>s+(Number(r.totalCost)||0), 0);
+  });
+
+  ['catVal', 'repCat', 'status'].forEach(k => { if (chartInstances[k]) chartInstances[k].destroy(); });
+
+  chartInstances.catVal = new Chart(document.getElementById('chartCategoryVal'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Purchase Cost (Rs.)', data: capData, backgroundColor: '#93c5fd', borderRadius: 5 },
+        { label: 'Net Book Value (Rs.)', data: nbvData, backgroundColor: '#1d4ed8', borderRadius: 5 }
+      ]
+    },
+    options: { responsive: true, animation: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+  });
+
+  chartInstances.repCat = new Chart(document.getElementById('chartRepairCat'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Repair Spend (Rs.)', data: repData, backgroundColor: '#f59e0b', borderRadius: 5 }] },
+    options: { indexAxis: 'y', responsive: true, animation: false, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+  });
+
+  const statuses = ['Active', 'Under Repair', 'Idle / Standby', 'Scrapped / Disposed'];
+  const sCounts = statuses.map(st => state.assets.filter(a => a.status === st).length);
+  chartInstances.status = new Chart(document.getElementById('chartStatus'), {
+    type: 'doughnut',
+    data: { labels: statuses, datasets: [{ data: sCounts, backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#94a3b8'], borderWidth: 2 }] },
+    options: { responsive: true, animation: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// ===================== 2. ASSETS VIEW =====================
+function renderAssetsView() {
+  const tabsEl = document.getElementById('categoryTabs');
+  let html = `<div class="tab ${currentCategoryTab==='ALL'?'active':''}" onclick="selectCategoryTab('ALL')">All Assets <span class="cnt">${state.assets.length}</span></div>`;
+  CATEGORIES.forEach(c => {
+    const cnt = state.assets.filter(a => a.category === c.key).length;
+    html += `<div class="tab ${currentCategoryTab===c.key?'active':''}" onclick="selectCategoryTab('${c.key}')">${c.icon} ${c.key} <span class="cnt">${cnt}</span></div>`;
+  });
+  tabsEl.innerHTML = html;
+  renderAssetsTable();
+}
+function selectCategoryTab(cat) { currentCategoryTab = cat; renderAssetsView(); }
+
+function renderAssetsTable() {
+  const q = (document.getElementById('assetSearch').value || '').trim().toLowerCase();
+  const stFilter = document.getElementById('assetStatusFilter').value;
+  const sortBy = document.getElementById('assetSort').value;
+
+  let list = state.assets.filter(a => {
+    if (currentCategoryTab !== 'ALL' && a.category !== currentCategoryTab) return false;
+    if (stFilter !== 'ALL' && a.status !== stFilter) return false;
+    if (q) {
+      const hay = [a.code, a.name, a.category, a.location, a.custodian, a.serial, a.supplier, a.notes, JSON.stringify(a.specs || {})].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sortBy === 'cost_desc') return getAssetCapCost(b) - getAssetCapCost(a);
+    if (sortBy === 'nbv_desc') return getAssetDepreciation(b).nbv - getAssetDepreciation(a).nbv;
+    if (sortBy === 'repair_desc') return getAssetRepairTotal(b.id) - getAssetRepairTotal(a.id);
+    if (sortBy === 'date_desc') return (b.purchaseDate || '').localeCompare(a.purchaseDate || '');
+    return (a.code || '').localeCompare(b.code || '');
+  });
+
+  const tbody = document.getElementById('assetsTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">No matching assets found. Click "+ Add Asset" to register one.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(a => {
+    const dep = getAssetDepreciation(a);
+    const rep = getAssetRepairTotal(a.id);
+    const catObj = CATEGORIES.find(c => c.key === a.category) || { icon: '📦' };
+    const thumb = a.photo
+      ? `<img class="asset-thumb" src="${a.photo}" onclick="event.stopPropagation();openLightbox('${a.photo}')">`
+      : `<div class="asset-thumb" onclick="openAssetDetail('${a.id}')">${catObj.icon}</div>`;
+
+    return `
+      <tr>
+        <td>
+          <div class="asset-cell">
+            ${thumb}
+            <div>
+              <div style="font-weight:700;cursor:pointer;color:var(--primary);" onclick="openAssetDetail('${a.id}')">${escapeHtml(a.name)}</div>
+              <div style="margin-top:2px;"><span class="code-chip">${escapeHtml(a.code)}</span> ${a.serial ? `<span style="font-size:11.5px;color:var(--text-muted);margin-left:4px;">SN: ${escapeHtml(a.serial)}</span>` : ''}</div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(a.category)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(a.location || '—')} ${a.custodian ? '• ' + escapeHtml(a.custodian) : ''}</div>
+        </td>
+        <td>${statusBadge(a.status)}</td>
+        <td style="white-space:nowrap;">${escapeHtml(a.purchaseDate || '—')}</td>
+        <td class="num">${fmtRs(dep.capCost)}</td>
+        <td class="num" style="color:${rep>0?'#b45309':'#64748b'};font-weight:${rep>0?'700':'400'}">${fmtRs(rep)}</td>
+        <td class="num" style="font-weight:700;color:#065f46;">${fmtRs(dep.nbv)}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-xs" onclick="openAssetDetail('${a.id}')" title="View Details">👁️</button>
+          <button class="btn btn-outline btn-xs" onclick="openRepairModal('${a.id}')" title="Log Repair">🔧</button>
+          <button class="btn btn-outline btn-xs" onclick="openAssetModal('${a.id}')" title="Edit">✏️</button>
+          <button class="btn btn-outline btn-xs" style="color:var(--danger)" onclick="requestPinAction('DELETE_ASSET', '${a.id}')" title="Delete (PIN)">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ===================== DYNAMIC ASSET FORM =====================
+function onAssetCategoryChange(existingSpecs = {}) {
+  const cat = document.getElementById('aCategory').value;
+  if (!document.getElementById('aId').value) {
+    document.getElementById('aCode').value = generateNextCode(cat);
+    const cObj = CATEGORIES.find(c => c.key === cat);
+    if (cObj) document.getElementById('aUsefulLife').value = cObj.defaultLife;
+  }
+
+  document.getElementById('dynamicSectionTitle').textContent = `3. ${cat} Specific Details`;
+  const wrap = document.getElementById('dynamicFieldsWrap');
+  const v = k => escapeHtml(existingSpecs[k] || '');
+
+  if (cat === 'Moulds') {
+    wrap.innerHTML = `
+      <div class="form-group"><label>Cavity Count</label><input class="input" data-spec="cavities" value="${v('cavities')}" placeholder="e.g. 4 Cavities"></div>
+      <div class="form-group"><label>Mould Material</label><input class="input" data-spec="material" value="${v('material')}" placeholder="e.g. P20 Hardened Steel"></div>
+      <div class="form-group"><label>Rubber Product Manufactured</label><input class="input" data-spec="product" value="${v('product')}" placeholder="e.g. Engine Mount / Bush"></div>
+      <div class="form-group"><label>Mould Weight (kg)</label><input class="input" data-spec="weight" value="${v('weight')}" placeholder="e.g. 38 kg"></div>
+      <div class="form-group"><label>Shots / Cycles Done</label><input class="input" data-spec="shots" value="${v('shots')}" placeholder="e.g. 15,000"></div>
+    `;
+  } else if (cat === 'Machinery') {
+    wrap.innerHTML = `
+      <div class="form-group"><label>Power Rating (kW / HP)</label><input class="input" data-spec="power" value="${v('power')}" placeholder="e.g. 7.5 kW / 10 HP"></div>
+      <div class="form-group"><label>Voltage / Phase</label><input class="input" data-spec="voltage" value="${v('voltage')}" placeholder="e.g. 3-Phase 400V"></div>
+      <div class="form-group"><label>Capacity / Tonnage</label><input class="input" data-spec="capacity" value="${v('capacity')}" placeholder="e.g. 100 Ton"></div>
+      <div class="form-group"><label>Make / Origin</label><input class="input" data-spec="origin" value="${v('origin')}" placeholder="e.g. India / Taiwan"></div>
+    `;
+  } else if (cat === 'Office & IT') {
+    wrap.innerHTML = `
+      <div class="form-group"><label>Brand &amp; Specs</label><input class="input" data-spec="brand" value="${v('brand')}" placeholder="e.g. Dell i5 16GB RAM"></div>
+      <div class="form-group"><label>OS / Software</label><input class="input" data-spec="os" value="${v('os')}" placeholder="e.g. Windows 11 Pro"></div>
+      <div class="form-group"><label>Connected UPS / Accessories</label><input class="input" data-spec="ups" value="${v('ups')}" placeholder="e.g. 1200VA UPS"></div>
+    `;
+  } else if (cat === 'Vehicles & Handling') {
+    wrap.innerHTML = `
+      <div class="form-group"><label>Registration / Plate No.</label><input class="input" data-spec="plate" value="${v('plate')}" placeholder="e.g. WP LK-4821"></div>
+      <div class="form-group"><label>Fuel Type</label><input class="input" data-spec="fuel" value="${v('fuel')}" placeholder="e.g. Diesel"></div>
+      <div class="form-group"><label>Insurance Policy</label><input class="input" data-spec="insurance" value="${v('insurance')}" placeholder="e.g. SLIC Full"></div>
+    `;
+  } else {
+    wrap.innerHTML = `
+      <div class="form-group"><label>Brand / Material</label><input class="input" data-spec="brand" value="${v('brand')}"></div>
+      <div class="form-group"><label>Dimensions / Capacity</label><input class="input" data-spec="spec" value="${v('spec')}"></div>
+      <div class="form-group"><label>Quantity / Set Count</label><input class="input" data-spec="qty" value="${v('qty')}"></div>
+    `;
+  }
+}
+
+function openAssetModal(editId = null) {
+  document.getElementById('assetForm').reset();
+  document.getElementById('aId').value = '';
+  document.getElementById('aPhotoData').value = '';
+  document.getElementById('aPhotoPreview').style.display = 'none';
+
+  if (editId) {
+    const a = state.assets.find(x => x.id === editId);
+    if (!a) return;
+    document.getElementById('assetModalTitle').textContent = 'Edit Asset — ' + a.code;
+    document.getElementById('aId').value = a.id;
+    document.getElementById('aCategory').value = a.category;
+    document.getElementById('aCode').value = a.code;
+    document.getElementById('aName').value = a.name;
+    document.getElementById('aStatus').value = a.status;
+    document.getElementById('aLocation').value = a.location || '';
+    document.getElementById('aCustodian').value = a.custodian || '';
+    document.getElementById('aSerial').value = a.serial || '';
+    document.getElementById('aPurchaseDate').value = a.purchaseDate || '';
+    document.getElementById('aPurchaseCost').value = a.purchaseCost || 0;
+    document.getElementById('aInstallCost').value = a.installCost || 0;
+    document.getElementById('aSupplier').value = a.supplier || '';
+    document.getElementById('aInvoiceNo').value = a.invoiceNo || '';
+    document.getElementById('aUsefulLife').value = a.usefulLife || 5;
+    document.getElementById('aSalvage').value = a.salvage || 0;
+    document.getElementById('aWarrantyEnd').value = a.warrantyEnd || '';
+    document.getElementById('aNextService').value = a.nextService || '';
+    document.getElementById('aNotes').value = a.notes || '';
+    if (a.photo) {
+      document.getElementById('aPhotoData').value = a.photo;
+      const img = document.getElementById('aPhotoPreview');
+      img.src = a.photo; img.style.display = 'block';
+    }
+    onAssetCategoryChange(a.specs || {});
+  } else {
+    document.getElementById('assetModalTitle').textContent = 'Add New Asset';
+    if (currentCategoryTab !== 'ALL') document.getElementById('aCategory').value = currentCategoryTab;
+    document.getElementById('aPurchaseDate').value = new Date().toISOString().slice(0, 10);
+    onAssetCategoryChange({});
+  }
+  openModal('assetModal');
+}
+
+function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxDim = 600;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.68);
+      document.getElementById('aPhotoData').value = compressed;
+      const prev = document.getElementById('aPhotoPreview');
+      prev.src = compressed; prev.style.display = 'block';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearAssetPhoto() {
+  document.getElementById('aPhotoData').value = '';
+  document.getElementById('aPhotoInput').value = '';
+  document.getElementById('aPhotoPreview').style.display = 'none';
+}
+
+async function saveAsset(e) {
+  e.preventDefault();
+  const id = document.getElementById('aId').value;
+  const code = document.getElementById('aCode').value.trim();
+
+  const dup = state.assets.find(x => x.code.toLowerCase() === code.toLowerCase() && x.id !== id);
+  if (dup) { toast(`Asset code "${code}" already exists!`, 'error'); return; }
+
+  const specs = {};
+  document.querySelectorAll('#dynamicFieldsWrap [data-spec]').forEach(el => {
+    if (el.value.trim()) specs[el.dataset.spec] = el.value.trim();
+  });
+
+  const obj = {
+    id: id || uid('ast'),
+    code,
+    name: document.getElementById('aName').value.trim(),
+    category: document.getElementById('aCategory').value,
+    status: document.getElementById('aStatus').value,
+    location: document.getElementById('aLocation').value.trim(),
+    custodian: document.getElementById('aCustodian').value.trim(),
+    serial: document.getElementById('aSerial').value.trim(),
+    purchaseDate: document.getElementById('aPurchaseDate').value,
+    purchaseCost: parseFloat(document.getElementById('aPurchaseCost').value) || 0,
+    installCost: parseFloat(document.getElementById('aInstallCost').value) || 0,
+    supplier: document.getElementById('aSupplier').value.trim(),
+    invoiceNo: document.getElementById('aInvoiceNo').value.trim(),
+    usefulLife: parseInt(document.getElementById('aUsefulLife').value, 10) || 5,
+    salvage: parseFloat(document.getElementById('aSalvage').value) || 0,
+    warrantyEnd: document.getElementById('aWarrantyEnd').value,
+    nextService: document.getElementById('aNextService').value,
+    specs,
+    photo: document.getElementById('aPhotoData').value || '',
+    notes: document.getElementById('aNotes').value.trim()
+  };
+
+  // Optimistic local update + immediate Firebase write
+  if (id) {
+    const idx = state.assets.findIndex(x => x.id === id);
+    if (idx !== -1) state.assets[idx] = obj;
+  } else {
+    state.assets.push(obj);
+  }
+  saveLocalCache();
+  closeModal('assetModal');
+  renderAll();
+
+  await fbSetDoc(COL_ASSETS, obj.id, obj);
+  toast(id ? `Updated ${obj.code} — Synced to all devices!` : `Added ${obj.code} — Synced to all devices!`, 'success');
+}
+
+// ===================== ASSET DETAIL MODAL =====================
+function openAssetDetail(assetId) {
+  const a = state.assets.find(x => x.id === assetId);
+  if (!a) return;
+  const dep = getAssetDepreciation(a);
+  const repairs = state.repairs.filter(r => r.assetId === a.id).sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  const totalRep = repairs.reduce((s, r) => s + (Number(r.totalCost) || 0), 0);
+  const tco = dep.capCost + totalRep;
+
+  document.getElementById('detailTitle').textContent = `${a.code} — ${a.name}`;
+  const specsHtml = Object.entries(a.specs || {}).map(([k, v]) => `
+    <div class="kv-box"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>
+  `).join('');
+
+  document.getElementById('detailBody').innerHTML = `
+    <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;">
+      ${a.photo ? `<img src="${a.photo}" style="width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:zoom-in;" onclick="openLightbox('${a.photo}')">` : ''}
+      <div style="flex:1;min-width:220px;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="code-chip">${escapeHtml(a.code)}</span>
+          <span class="badge badge-blue">${escapeHtml(a.category)}</span>
+          ${statusBadge(a.status)}
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);">
+          <strong>Location:</strong> ${escapeHtml(a.location || '—')} &bull;
+          <strong>Custodian:</strong> ${escapeHtml(a.custodian || '—')} &bull;
+          <strong>Serial:</strong> ${escapeHtml(a.serial || '—')}
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">
+          <strong>Supplier:</strong> ${escapeHtml(a.supplier || '—')} &bull;
+          <strong>Invoice:</strong> ${escapeHtml(a.invoiceNo || '—')} &bull;
+          <strong>Purchased:</strong> ${escapeHtml(a.purchaseDate || '—')}
+        </div>
+        ${a.notes ? `<div style="margin-top:8px;padding:8px 10px;background:#f8fafc;border-radius:6px;font-size:12.5px;border:1px solid var(--border);">${escapeHtml(a.notes)}</div>` : ''}
+      </div>
+    </div>
+
+    <div class="detail-kv">
+      <div class="kv-box"><div class="k">Purchase + Install</div><div class="v">${fmtRs(dep.capCost)}</div></div>
+      <div class="kv-box"><div class="k">Accumulated Depr.</div><div class="v" style="color:#64748b">${fmtRs(dep.accDep)}</div></div>
+      <div class="kv-box"><div class="k">Current Book Value</div><div class="v" style="color:var(--success)">${fmtRs(dep.nbv)}</div></div>
+      <div class="kv-box"><div class="k">Total Repair Spend</div><div class="v" style="color:var(--warning)">${fmtRs(totalRep)}</div></div>
+      <div class="kv-box"><div class="k">Total Cost of Ownership</div><div class="v" style="color:var(--primary)">${fmtRs(tco)}</div></div>
+      <div class="kv-box"><div class="k">Annual Depreciation</div><div class="v">${fmtRs(dep.annualDep)}/yr (${a.usefulLife} yrs)</div></div>
+    </div>
+
+    ${specsHtml ? `<h4 style="font-size:13px;margin-bottom:8px;color:var(--primary);">Technical Specifications</h4><div class="detail-kv">${specsHtml}</div>` : ''}
+
+    <h4 style="font-size:13px;margin:14px 0 8px;color:var(--primary);">Repair &amp; Maintenance History (${repairs.length})</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Work Done / Parts</th><th>Workshop</th><th class="num">Cost</th></tr></thead>
+        <tbody>
+          ${repairs.length ? repairs.map(r => `
+            <tr>
+              <td style="white-space:nowrap;">${escapeHtml(r.date)}</td>
+              <td>${escapeHtml(r.type)}</td>
+              <td>${escapeHtml(r.desc)}</td>
+              <td>${escapeHtml(r.workshop || '—')}</td>
+              <td class="num" style="font-weight:700;">${fmtRs(r.totalCost)}</td>
+            </tr>
+          `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No repair history logged.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById('detailFooter').innerHTML = `
+    <button class="btn btn-outline" onclick="closeModal('detailModal')">Close</button>
+    <button class="btn btn-warning" onclick="closeModal('detailModal');openRepairModal('${a.id}')">🔧 Log Repair</button>
+    <button class="btn btn-primary" onclick="closeModal('detailModal');openAssetModal('${a.id}')">✏️ Edit Asset</button>
+  `;
+  openModal('detailModal');
+}
+
+// ===================== 3. REPAIRS VIEW =====================
+function renderRepairsView() {
+  const totalCost = state.repairs.reduce((s, r) => s + (Number(r.totalCost) || 0), 0);
+  const totalDowntime = state.repairs.reduce((s, r) => s + (Number(r.downtime) || 0), 0);
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const monthCost = state.repairs.filter(r => (r.date || '').startsWith(thisMonth)).reduce((s, r) => s + (Number(r.totalCost) || 0), 0);
+
+  document.getElementById('repairKpis').innerHTML = `
+    <div class="kpi-card amber"><div class="kpi-label">Total Cumulative Repairs</div><div class="kpi-value">${fmtRs(totalCost)}</div><div class="kpi-meta">${state.repairs.length} logged jobs</div></div>
+    <div class="kpi-card"><div class="kpi-label">This Month Repair Spend</div><div class="kpi-value">${fmtRs(monthCost)}</div><div class="kpi-meta">${thisMonth}</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Total Logged Downtime</div><div class="kpi-value">${totalDowntime.toFixed(1)} hrs</div><div class="kpi-meta">Machine / production downtime</div></div>
+  `;
+  renderRepairsTable();
+}
+
+function renderRepairsTable() {
+  const q = (document.getElementById('repairSearch').value || '').trim().toLowerCase();
+  const assetMap = Object.fromEntries(state.assets.map(a => [a.id, a]));
+  let list = [...state.repairs].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (q) {
+    list = list.filter(r => {
+      const a = assetMap[r.assetId] || {};
+      return [r.date, r.type, r.desc, r.workshop, r.billNo, a.code, a.name].join(' ').toLowerCase().includes(q);
+    });
+  }
+
+  const tbody = document.getElementById('repairsTableBody');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-muted);">No repair records found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(r => {
+    const a = assetMap[r.assetId];
+    return `
+      <tr>
+        <td style="white-space:nowrap;">${escapeHtml(r.date)}</td>
+        <td>${a ? `<span class="code-chip">${escapeHtml(a.code)}</span> <strong style="cursor:pointer;color:var(--primary);" onclick="openAssetDetail('${a.id}')">${escapeHtml(a.name)}</strong>` : '<span style="color:var(--text-muted)">Removed Asset</span>'}</td>
+        <td><span class="badge badge-blue">${escapeHtml(r.type)}</span></td>
+        <td>${escapeHtml(r.desc)} ${r.billNo ? `<div style="font-size:11px;color:var(--text-muted)">Bill: ${escapeHtml(r.billNo)}</div>`:''}</td>
+        <td>${escapeHtml(r.workshop || '—')}</td>
+        <td class="num">${Number(r.downtime)||0} h</td>
+        <td class="num" style="font-weight:700;">${fmtRs(r.totalCost)}<div style="font-size:10.5px;color:var(--text-muted);font-weight:400;">P:${fmtRs(r.partsCost)} / L:${fmtRs(r.laborCost)}</div></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-xs" onclick="openRepairModal(null, '${r.id}')" title="Edit">✏️</button>
+          <button class="btn btn-outline btn-xs" style="color:var(--danger)" onclick="requestPinAction('DELETE_REPAIR', '${r.id}')" title="Delete (PIN)">🗑️</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openRepairModal(preselectAssetId = null, editRepairId = null) {
+  if (!state.assets.length) { toast('Add at least one Asset before logging a repair.', 'error'); return; }
+  const sel = document.getElementById('rAssetId');
+  sel.innerHTML = state.assets.map(a => `<option value="${a.id}">${escapeHtml(a.code)} — ${escapeHtml(a.name)} (${escapeHtml(a.category)})</option>`).join('');
+  document.getElementById('repairForm').reset();
+  document.getElementById('rId').value = '';
+  document.getElementById('rDate').value = new Date().toISOString().slice(0, 10);
+
+  if (editRepairId) {
+    const r = state.repairs.find(x => x.id === editRepairId);
+    if (!r) return;
+    document.getElementById('repairModalTitle').textContent = 'Edit Repair Record';
+    document.getElementById('rId').value = r.id;
+    sel.value = r.assetId;
+    document.getElementById('rDate').value = r.date;
+    document.getElementById('rType').value = r.type;
+    document.getElementById('rPartsCost').value = r.partsCost || 0;
+    document.getElementById('rLaborCost').value = r.laborCost || 0;
+    document.getElementById('rTotalCost').value = r.totalCost || 0;
+    document.getElementById('rDowntime').value = r.downtime || 0;
+    document.getElementById('rWorkshop').value = r.workshop || '';
+    document.getElementById('rBillNo').value = r.billNo || '';
+    document.getElementById('rDesc').value = r.desc || '';
+  } else {
+    document.getElementById('repairModalTitle').textContent = 'Log Repair / Maintenance';
+    if (preselectAssetId) sel.value = preselectAssetId;
+    updateRepairTotal();
+  }
+  openModal('repairModal');
+}
+
+function updateRepairTotal() {
+  const p = parseFloat(document.getElementById('rPartsCost').value) || 0;
+  const l = parseFloat(document.getElementById('rLaborCost').value) || 0;
+  document.getElementById('rTotalCost').value = (p + l).toFixed(2);
+}
+
+async function saveRepair(e) {
+  e.preventDefault();
+  const id = document.getElementById('rId').value;
+  const assetId = document.getElementById('rAssetId').value;
+  const partsCost = parseFloat(document.getElementById('rPartsCost').value) || 0;
+  const laborCost = parseFloat(document.getElementById('rLaborCost').value) || 0;
+
+  const obj = {
+    id: id || uid('rep'),
+    assetId,
+    date: document.getElementById('rDate').value,
+    type: document.getElementById('rType').value,
+    partsCost, laborCost, totalCost: partsCost + laborCost,
+    downtime: parseFloat(document.getElementById('rDowntime').value) || 0,
+    workshop: document.getElementById('rWorkshop').value.trim(),
+    billNo: document.getElementById('rBillNo').value.trim(),
+    desc: document.getElementById('rDesc').value.trim()
+  };
+
+  if (id) {
+    const idx = state.repairs.findIndex(x => x.id === id);
+    if (idx !== -1) state.repairs[idx] = obj;
+  } else {
+    state.repairs.push(obj);
+  }
+
+  const updStatus = document.getElementById('rUpdateStatus').value;
+  const updNextSvc = document.getElementById('rNextService').value;
+  const asset = state.assets.find(a => a.id === assetId);
+  let assetUpdated = false;
+  if (asset) {
+    if (updStatus) { asset.status = updStatus; assetUpdated = true; }
+    if (updNextSvc) { asset.nextService = updNextSvc; assetUpdated = true; }
+  }
+
+  saveLocalCache();
+  closeModal('repairModal');
+  renderAll();
+
+  await fbSetDoc(COL_REPAIRS, obj.id, obj);
+  if (assetUpdated && asset) await fbSetDoc(COL_ASSETS, asset.id, asset);
+  toast('Repair saved & synced to Firebase!', 'success');
+}
+
+// ===================== 4. PREVENTIVE SCHEDULE =====================
+function renderScheduleView() {
+  const rows = state.assets
+    .filter(a => a.status !== 'Scrapped / Disposed' && (a.nextService || a.warrantyEnd))
+    .map(a => {
+      const sd = daysUntil(a.nextService), wd = daysUntil(a.warrantyEnd);
+      const minD = Math.min(sd !== null ? sd : 99999, wd !== null ? wd : 99999);
+      return { a, sd, wd, minD };
+    }).sort((x, y) => x.minD - y.minD);
+
+  const tbody = document.getElementById('scheduleTableBody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">No service or warranty dates scheduled yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    let badge = '<span class="badge badge-green">Scheduled</span>';
+    if (r.minD < 0) badge = '<span class="badge badge-red">Overdue</span>';
+    else if (r.minD <= 14) badge = '<span class="badge badge-amber">Due Soon</span>';
+    const svcTxt = r.a.nextService ? `${r.a.nextService} (${r.sd < 0 ? Math.abs(r.sd)+'d overdue' : 'in '+r.sd+'d'})` : '—';
+    const warTxt = r.a.warrantyEnd ? `${r.a.warrantyEnd} (${r.wd < 0 ? 'Expired' : 'in '+r.wd+'d'})` : '—';
+    return `
+      <tr>
+        <td>${badge}</td>
+        <td><span class="code-chip">${escapeHtml(r.a.code)}</span> <strong style="cursor:pointer;color:var(--primary)" onclick="openAssetDetail('${r.a.id}')">${escapeHtml(r.a.name)}</strong></td>
+        <td>${escapeHtml(r.a.category)}</td>
+        <td>${escapeHtml(r.a.location || '—')}</td>
+        <td style="font-weight:${r.sd!==null&&r.sd<=14?'700':'400'};color:${r.sd!==null&&r.sd<0?'var(--danger)':'inherit'}">${svcTxt}</td>
+        <td>${warTxt}</td>
+        <td><button class="btn btn-outline btn-xs" onclick="openRepairModal('${r.a.id}')">🔧 Log Service</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ===================== 5. SUPPLIERS & WORKSHOPS =====================
+function renderSuppliersView() {
+  const map = new Map();
+  state.suppliers.forEach(s => map.set(s.name.toLowerCase(), { ...s, assetCount: 0, repairCount: 0, totalSpend: 0, saved: true }));
+
+  state.assets.forEach(a => {
+    if (!a.supplier) return;
+    const k = a.supplier.toLowerCase();
+    if (!map.has(k)) map.set(k, { id: null, name: a.supplier, role: 'Asset Supplier', phone: '—', notes: '', assetCount: 0, repairCount: 0, totalSpend: 0, saved: false });
+    const entry = map.get(k); entry.assetCount++; entry.totalSpend += getAssetCapCost(a);
+  });
+
+  state.repairs.forEach(r => {
+    if (!r.workshop) return;
+    const k = r.workshop.toLowerCase();
+    if (!map.has(k)) map.set(k, { id: null, name: r.workshop, role: 'Repair Workshop', phone: '—', notes: '', assetCount: 0, repairCount: 0, totalSpend: 0, saved: false });
+    const entry = map.get(k); entry.repairCount++; entry.totalSpend += (Number(r.totalCost) || 0);
+  });
+
+  const list = Array.from(map.values()).sort((a, b) => b.totalSpend - a.totalSpend);
+  document.getElementById('suppliersTableBody').innerHTML = list.length ? list.map(s => `
+    <tr>
+      <td><strong>${escapeHtml(s.name)}</strong></td>
+      <td><span class="badge badge-blue">${escapeHtml(s.role)}</span></td>
+      <td>${escapeHtml(s.phone || '—')}</td>
+      <td style="font-size:12px;color:var(--text-muted);">${escapeHtml(s.notes || '—')}</td>
+      <td class="num">${s.assetCount}</td>
+      <td class="num">${s.repairCount}</td>
+      <td class="num" style="font-weight:700;">${fmtRs(s.totalSpend)}</td>
+      <td style="white-space:nowrap;">
+        ${s.saved
+          ? `<button class="btn btn-outline btn-xs" onclick="openSupplierModal('${s.id}')">✏️</button>
+             <button class="btn btn-outline btn-xs" style="color:var(--danger)" onclick="requestPinAction('DELETE_SUPPLIER', '${s.id}')">🗑️</button>`
+          : `<button class="btn btn-outline btn-xs" onclick="saveDiscoveredSupplier('${escapeHtml(s.name).replace(/'/g,"\\'")}', '${escapeHtml(s.role)}')">＋ Save</button>`}
+      </td>
+    </tr>
+  `).join('') : `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No suppliers recorded yet.</td></tr>`;
+}
+
+function openSupplierModal(editId = null) {
+  document.getElementById('supplierForm').reset();
+  document.getElementById('sId').value = '';
+  if (editId) {
+    const s = state.suppliers.find(x => x.id === editId);
+    if (!s) return;
+    document.getElementById('supplierModalTitle').textContent = 'Edit Contact';
+    document.getElementById('sId').value = s.id;
+    document.getElementById('sName').value = s.name;
+    document.getElementById('sRole').value = s.role;
+    document.getElementById('sPhone').value = s.phone || '';
+    document.getElementById('sNotes').value = s.notes || '';
+  } else {
+    document.getElementById('supplierModalTitle').textContent = 'Add Supplier / Workshop';
+  }
+  openModal('supplierModal');
+}
+function saveDiscoveredSupplier(name, role) {
+  openSupplierModal();
+  document.getElementById('sName').value = name;
+  document.getElementById('sRole').value = role === 'Repair Workshop' ? 'Repair Workshop / Electrician' : 'Machinery Supplier';
+}
+async function saveSupplier(e) {
+  e.preventDefault();
+  const id = document.getElementById('sId').value;
+  const obj = {
+    id: id || uid('sup'),
+    name: document.getElementById('sName').value.trim(),
+    role: document.getElementById('sRole').value,
+    phone: document.getElementById('sPhone').value.trim(),
+    notes: document.getElementById('sNotes').value.trim()
+  };
+  if (id) {
+    const idx = state.suppliers.findIndex(x => x.id === id);
+    if (idx !== -1) state.suppliers[idx] = obj;
+  } else state.suppliers.push(obj);
+  saveLocalCache();
+  closeModal('supplierModal');
+  renderSuppliersView();
+  await fbSetDoc(COL_SUPPLIERS, obj.id, obj);
+  toast('Supplier saved & synced!', 'success');
+}
+
+// ===================== 6. REPORTS & QR LABELS =====================
+function renderQrPreview() {
+  const cat = document.getElementById('qrCategoryFilter').value;
+  const list = state.assets.filter(a => cat === 'ALL' || a.category === cat);
+  const grid = document.getElementById('qrPreviewGrid');
+  if (!list.length) { grid.innerHTML = `<div style="color:var(--text-muted);font-size:13px;">No assets in this category.</div>`; return; }
+
+  grid.innerHTML = list.map(a => {
+    let qrSvg = '';
+    if (typeof qrcode !== 'undefined') {
+      const qr = qrcode(0, 'M');
+      qr.addData(`${a.code}|${a.name}|${a.category}|${state.settings.companyName}`);
+      qr.make();
+      qrSvg = qr.createSvgTag(2, 0);
+    }
+    return `
+      <div class="qr-label">
+        <div class="qr-box">${qrSvg}</div>
+        <div class="qr-info">
+          <div class="co">${escapeHtml(state.settings.companyName)}</div>
+          <div class="cd">${escapeHtml(a.code)}</div>
+          <div class="nm">${escapeHtml(a.name.slice(0, 38))}</div>
+          <div>${escapeHtml(a.category)} &bull; ${escapeHtml(a.purchaseDate || '')}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function printQrLabels() {
+  renderQrPreview();
+  document.getElementById('printArea').innerHTML = `
+    <h1>${escapeHtml(state.settings.companyName)} — Asset QR Identification Tags</h1>
+    <div class="p-meta">Printed: ${new Date().toLocaleString()}</div>
+    <div class="qr-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">${document.getElementById('qrPreviewGrid').innerHTML}</div>
+  `;
+  window.print();
+}
+
+function printManagementReport(mode) {
+  const printArea = document.getElementById('printArea');
+  const nowStr = new Date().toLocaleString();
+  const co = escapeHtml(state.settings.companyName);
+  const addr = escapeHtml(state.settings.companyAddress || '');
+
+  if (mode === 'REPAIRS') {
+    const assetMap = Object.fromEntries(state.assets.map(a => [a.id, a]));
+    const total = state.repairs.reduce((s, r) => s + (Number(r.totalCost) || 0), 0);
+    printArea.innerHTML = `
+      <h1>${co} — Repair &amp; Maintenance Cost Report</h1>
+      <div class="p-meta">${addr} | Generated: ${nowStr} | Jobs: ${state.repairs.length} | Total Spend: <strong>${fmtRs(total)}</strong></div>
+      <table>
+        <thead><tr><th>Date</th><th>Asset</th><th>Type</th><th>Description</th><th>Workshop</th><th class="num">Parts</th><th class="num">Labor</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          ${state.repairs.map(r => {
+            const a = assetMap[r.assetId] || { code: '—', name: 'Removed' };
+            return `<tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(a.code)} — ${escapeHtml(a.name)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.desc)}</td><td>${escapeHtml(r.workshop||'—')}</td><td class="num">${fmtRs(r.partsCost)}</td><td class="num">${fmtRs(r.laborCost)}</td><td class="num"><strong>${fmtRs(r.totalCost)}</strong></td></tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+  } else {
+    let list = state.assets, title = 'Full Fixed Asset Valuation & Depreciation Report';
+    if (mode === 'MOULDS_MACHINES') { list = state.assets.filter(a => a.category === 'Moulds' || a.category === 'Machinery'); title = 'Factory Moulds & Machinery Register'; }
+    else if (mode === 'OFFICE') { list = state.assets.filter(a => a.category === 'Office & IT' || a.category === 'Furniture'); title = 'Office, IT & Furniture Inventory Sheet'; }
+
+    let tCap = 0, tNbv = 0, tRep = 0;
+    const rowsHtml = list.map(a => {
+      const d = getAssetDepreciation(a), rep = getAssetRepairTotal(a.id);
+      tCap += d.capCost; tNbv += d.nbv; tRep += rep;
+      return `<tr><td>${escapeHtml(a.code)}</td><td><strong>${escapeHtml(a.name)}</strong><br><small>${escapeHtml(a.location||'')}</small></td><td>${escapeHtml(a.category)}</td><td>${escapeHtml(a.status)}</td><td>${escapeHtml(a.purchaseDate||'')}</td><td class="num">${fmtRs(d.capCost)}</td><td class="num">${fmtRs(rep)}</td><td class="num"><strong>${fmtRs(d.nbv)}</strong></td></tr>`;
+    }).join('');
+
+    printArea.innerHTML = `
+      <h1>${co} — ${title}</h1>
+      <div class="p-meta">${addr} | Generated: ${nowStr} | Total Items: ${list.length}</div>
+      <div class="p-kpi">
+        <div class="p-kpi-box"><small>Total Purchase Cost</small><div style="font-size:13pt;font-weight:700;">${fmtRs(tCap)}</div></div>
+        <div class="p-kpi-box"><small>Current Net Book Value</small><div style="font-size:13pt;font-weight:700;">${fmtRs(tNbv)}</div></div>
+        <div class="p-kpi-box"><small>Cumulative Repair Cost</small><div style="font-size:13pt;font-weight:700;">${fmtRs(tRep)}</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Code</th><th>Asset &amp; Location</th><th>Category</th><th>Status</th><th>Purchased</th><th class="num">Purchase</th><th class="num">Repairs</th><th class="num">Net Book Value</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
+  }
+  window.print();
+}
+
+// ===================== 7. PIN SAFEGUARD & AUDIT LOG =====================
+function requestPinAction(actionType, targetId) {
+  pendingPinAction = { actionType, targetId };
+  document.getElementById('pinReason').value = '';
+  document.getElementById('pinInput').value = '';
+
+  const msgEl = document.getElementById('pinMessage');
+  if (actionType === 'DELETE_ASSET') {
+    const a = state.assets.find(x => x.id === targetId);
+    msgEl.textContent = `Permanently delete Asset ${a?.code} (${a?.name}) and its linked repair records from Firebase?`;
+  } else if (actionType === 'DELETE_REPAIR') {
+    msgEl.textContent = `Permanently delete this repair financial record from Firebase?`;
+  } else if (actionType === 'DELETE_SUPPLIER') {
+    const s = state.suppliers.find(x => x.id === targetId);
+    msgEl.textContent = `Delete saved supplier contact "${s?.name}" from Firebase?`;
+  } else if (actionType === 'RESET_ALL') {
+    msgEl.textContent = `Clear ALL assets, repairs, and suppliers from Firebase Cloud? (Audit log remains.)`;
+  }
+  openModal('pinModal');
+  setTimeout(() => document.getElementById('pinInput').focus(), 100);
+}
+
+async function confirmPinAction() {
+  const pin = document.getElementById('pinInput').value.trim();
+  const reason = document.getElementById('pinReason').value.trim();
+  const expectedPin = state.settings.adminPin || '1234';
+
+  if (!reason) { toast('Please enter a reason for deletion.', 'error'); return; }
+  if (pin !== expectedPin) { toast('Incorrect Admin PIN!', 'error'); return; }
+
+  const { actionType, targetId } = pendingPinAction;
+  const logEntry = { id: uid('aud'), timestamp: Date.now(), time: new Date().toLocaleString(), reason };
+
+  if (actionType === 'DELETE_ASSET') {
+    const a = state.assets.find(x => x.id === targetId);
+    if (a) {
+      Object.assign(logEntry, { type: 'Asset Deleted', ref: a.code, name: a.name, value: getAssetCapCost(a) });
+      const linkedRepairs = state.repairs.filter(r => r.assetId === targetId);
+      state.assets = state.assets.filter(x => x.id !== targetId);
+      state.repairs = state.repairs.filter(r => r.assetId !== targetId);
+      state.auditLogs.unshift(logEntry);
+      saveLocalCache(); closeModal('pinModal'); renderAll();
+
+      await fbDeleteDoc(COL_ASSETS, targetId);
+      for (const r of linkedRepairs) await fbDeleteDoc(COL_REPAIRS, r.id);
+      await fbSetDoc(COL_AUDIT, logEntry.id, logEntry);
+      toast(`Deleted ${a.code} from all devices!`, 'success');
+    }
+  } else if (actionType === 'DELETE_REPAIR') {
+    const r = state.repairs.find(x => x.id === targetId);
+    if (r) {
+      const a = state.assets.find(x => x.id === r.assetId);
+      Object.assign(logEntry, { type: 'Repair Deleted', ref: a ? a.code : r.date, name: r.desc.slice(0, 60), value: r.totalCost });
+      state.repairs = state.repairs.filter(x => x.id !== targetId);
+      state.auditLogs.unshift(logEntry);
+      saveLocalCache(); closeModal('pinModal'); renderAll();
+
+      await fbDeleteDoc(COL_REPAIRS, targetId);
+      await fbSetDoc(COL_AUDIT, logEntry.id, logEntry);
+      toast('Repair record deleted & synced!', 'success');
+    }
+  } else if (actionType === 'DELETE_SUPPLIER') {
+    const s = state.suppliers.find(x => x.id === targetId);
+    if (s) {
+      Object.assign(logEntry, { type: 'Supplier Deleted', ref: s.role, name: s.name, value: 0 });
+      state.suppliers = state.suppliers.filter(x => x.id !== targetId);
+      state.auditLogs.unshift(logEntry);
+      saveLocalCache(); closeModal('pinModal'); renderAll();
+
+      await fbDeleteDoc(COL_SUPPLIERS, targetId);
+      await fbSetDoc(COL_AUDIT, logEntry.id, logEntry);
+      toast('Supplier removed & synced!', 'success');
+    }
+  } else if (actionType === 'RESET_ALL') {
+    Object.assign(logEntry, { type: 'Cloud Cleared', ref: 'ALL', name: `Cleared ${state.assets.length} assets & ${state.repairs.length} repairs`, value: 0 });
+    const oldAssets = [...state.assets], oldRepairs = [...state.repairs], oldSups = [...state.suppliers];
+    state.assets = []; state.repairs = []; state.suppliers = [];
+    state.auditLogs.unshift(logEntry);
+    saveLocalCache(); closeModal('pinModal'); renderAll();
+
+    for (const a of oldAssets) await fbDeleteDoc(COL_ASSETS, a.id);
+    for (const r of oldRepairs) await fbDeleteDoc(COL_REPAIRS, r.id);
+    for (const s of oldSups) await fbDeleteDoc(COL_SUPPLIERS, s.id);
+    await fbSetDoc(COL_AUDIT, logEntry.id, logEntry);
+    toast('All cloud records cleared!', 'success');
+  }
+}
+
+function renderAuditView() {
+  const tbody = document.getElementById('auditTableBody');
+  if (!state.auditLogs.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">No deletions recorded. All records intact.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.auditLogs.map(l => `
+    <tr>
+      <td style="white-space:nowrap;">${escapeHtml(l.time)}</td>
+      <td><span class="badge badge-red">${escapeHtml(l.type)}</span></td>
+      <td><span class="code-chip">${escapeHtml(l.ref)}</span></td>
+      <td>${escapeHtml(l.name)}</td>
+      <td class="num">${fmtRs(l.value)}</td>
+      <td>${escapeHtml(l.reason)}</td>
+    </tr>
+  `).join('');
+}
+
+// ===================== 8. SETTINGS, DEMO DATA & BACKUP =====================
+function renderSettingsView() {
+  document.getElementById('setCompanyName').value = state.settings.companyName || 'Yenuflex Rubber Products';
+  document.getElementById('setCompanyAddress').value = state.settings.companyAddress || '';
+  document.getElementById('setCompanyPhone').value = state.settings.companyPhone || '';
+  document.getElementById('setRepairThreshold').value = state.settings.repairThreshold || 30;
+  document.getElementById('setAdminPin').value = '';
+  document.getElementById('setLoginUser').value = state.settings.loginUser || 'admin';
+  document.getElementById('setLoginPass').value = '';
+}
+
+async function saveCompanySettings() {
+  state.settings.companyName = document.getElementById('setCompanyName').value.trim() || 'Yenuflex Rubber Products';
+  state.settings.companyAddress = document.getElementById('setCompanyAddress').value.trim();
+  state.settings.companyPhone = document.getElementById('setCompanyPhone').value.trim();
+  state.settings.repairThreshold = parseInt(document.getElementById('setRepairThreshold').value, 10) || 30;
+  state.settings.loginUser = document.getElementById('setLoginUser').value.trim() || 'admin';
+
+  const newPin = document.getElementById('setAdminPin').value.trim();
+  if (newPin) {
+    if (newPin.length < 4) { toast('Admin PIN must be at least 4 characters.', 'error'); return; }
+    state.settings.adminPin = newPin;
+    document.getElementById('setAdminPin').value = '';
+  }
+  const newPass = document.getElementById('setLoginPass').value;
+  if (newPass) {
+    if (newPass.length < 4) { toast('Login Password must be at least 4 characters.', 'error'); return; }
+    state.settings.loginPass = newPass;
+    document.getElementById('setLoginPass').value = '';
+  }
+
+  saveLocalCache();
+  await fbSetDoc(COL_META, 'settings', state.settings);
+  renderAll();
+  toast('Settings & Login credentials synced to Firebase!', 'success');
+}
+
+async function loadSampleDemoData() {
+  if (state.assets.length > 0 && !confirm('Sample data ඇතුළත් කරන්නද? දැනට ඇති ඔබගේ data මැකෙන්නේ නැත.')) return;
+  const today = new Date();
+  const addDays = n => { const d = new Date(today); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+
+  const demoAssets = [
+    { id: 'demo_mch_1', code: 'YNF-MCH-001', name: '100-Ton Hydraulic Rubber Vulcanizing Press #1', category: 'Machinery', status: 'Active', location: 'Press Bay 1', custodian: 'Sunil (Operator)', serial: 'HRP-100T-88', purchaseDate: '2021-06-15', purchaseCost: 1450000, installCost: 75000, supplier: 'Lanka Industrial Machinery', invoiceNo: 'LIM-4421', usefulLife: 12, salvage: 150000, warrantyEnd: '', nextService: addDays(9), specs: { power: '7.5 kW', voltage: '3-Phase 400V', capacity: '100 Ton' }, photo: '', notes: 'Dual electric heating platens.' },
+    { id: 'demo_mld_1', code: 'YNF-MLD-001', name: 'Three-Wheeler Engine Mount Rubber Mould (4-Cavity)', category: 'Moulds', status: 'Active', location: 'Mould Rack A-02', custodian: 'Production Floor', serial: 'MLD-TW-EM04', purchaseDate: '2023-02-20', purchaseCost: 165000, installCost: 0, supplier: 'Nimal Precision Lathe Works', invoiceNo: 'NPL-890', usefulLife: 10, salvage: 15000, warrantyEnd: '', nextService: addDays(25), specs: { cavities: '4 Cavities', material: 'P20 Hardened Steel', product: '3W Engine Mount', weight: '38 kg' }, photo: '', notes: '' },
+    { id: 'demo_ofc_1', code: 'YNF-OFC-001', name: 'Office Desktop PC & Monitor (Accounts)', category: 'Office & IT', status: 'Active', location: 'Main Office', custodian: 'Accounts Desk', serial: 'DL-7090', purchaseDate: '2024-05-12', purchaseCost: 215000, installCost: 0, supplier: 'Metro Tech Solutions', invoiceNo: 'MTS-9910', usefulLife: 5, salvage: 20000, warrantyEnd: addDays(18), nextService: addDays(60), specs: { brand: 'Dell i5 16GB', os: 'Windows 11' }, photo: '', notes: '' }
+  ];
+  const demoRepairs = [
+    { id: 'demo_rep_1', assetId: 'demo_mch_1', date: '2026-08-15', type: 'Electrical / Hydraulic Work', partsCost: 42000, laborCost: 18000, totalCost: 60000, downtime: 12, workshop: 'Saman Hydraulic Engineers', billNo: 'SHE-102', desc: 'Replaced hydraulic seals & 2 heating coils.' }
+  ];
+
+  for (const a of demoAssets) await fbSetDoc(COL_ASSETS, a.id, a);
+  for (const r of demoRepairs) await fbSetDoc(COL_REPAIRS, r.id, r);
+  toast('Sample data uploaded to Firebase!', 'success');
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function downloadJSONBackup() {
+  downloadFile(`yenuflex_firebase_backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json');
+  toast('Full JSON backup downloaded!', 'success');
+}
+async function restoreJSONBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!Array.isArray(parsed.assets)) throw new Error('Invalid backup format');
+      for (const a of parsed.assets) await fbSetDoc(COL_ASSETS, a.id || uid('ast'), a);
+      for (const r of (parsed.repairs || [])) await fbSetDoc(COL_REPAIRS, r.id || uid('rep'), r);
+      for (const s of (parsed.suppliers || [])) await fbSetDoc(COL_SUPPLIERS, s.id || uid('sup'), s);
+      if (parsed.settings) await fbSetDoc(COL_META, 'settings', { ...state.settings, ...parsed.settings });
+      toast('Backup restored & synced to Firebase!', 'success');
+    } catch (err) { toast('Restore failed: ' + err.message, 'error'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function csvCell(v) { return '"' + String(v ?? '').replace(/"/g, '""') + '"'; }
+function exportAssetsCSV() {
+  const headers = ['Code','Name','Category','Status','Location','Custodian','Serial','PurchaseDate','PurchaseCost','InstallCost','TotalCapCost','RepairSpend','NetBookValue','UsefulLife','Supplier','InvoiceNo','NextService','WarrantyEnd','Notes'];
+  const rows = state.assets.map(a => {
+    const d = getAssetDepreciation(a), rep = getAssetRepairTotal(a.id);
+    return [a.code,a.name,a.category,a.status,a.location,a.custodian,a.serial,a.purchaseDate,a.purchaseCost,a.installCost,d.capCost,rep,d.nbv.toFixed(2),a.usefulLife,a.supplier,a.invoiceNo,a.nextService,a.warrantyEnd,a.notes].map(csvCell).join(',');
+  });
+  downloadFile(`yenuflex_assets_${new Date().toISOString().slice(0,10)}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv');
+}
+function exportRepairsCSV() {
+  const assetMap = Object.fromEntries(state.assets.map(a => [a.id, a]));
+  const headers = ['Date','AssetCode','AssetName','Type','PartsCost','LaborCost','TotalCost','DowntimeHrs','Workshop','BillNo','Description'];
+  const rows = state.repairs.map(r => {
+    const a = assetMap[r.assetId] || {};
+    return [r.date,a.code||'',a.name||'',r.type,r.partsCost,r.laborCost,r.totalCost,r.downtime,r.workshop,r.billNo,r.desc].map(csvCell).join(',');
+  });
+  downloadFile(`yenuflex_repairs_${new Date().toISOString().slice(0,10)}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv');
+}
+
+// ===================== MODAL HELPERS & BOOTSTRAP =====================
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openFirebaseGuide() { openModal('fbGuideModal'); }
+function openLightbox(src) { document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('open'); }
+
+function renderAll() {
+  renderDashboard();
+  renderAssetsView();
+  renderRepairsView();
+  renderScheduleView();
+  renderSuppliersView();
+  renderAuditView();
+  renderQrPreview();
+}
+
+// Boot
+loadLocalCache();
+initFirebaseRealtime();
+
+if (localStorage.getItem(SESSION_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1') {
+  isAuthenticated = true;
+  document.getElementById('loginOverlay').classList.add('hidden');
+  document.getElementById('appShell').classList.add('ready');
+  renderAll();
+}
+</script>
+</body>
+</html>
