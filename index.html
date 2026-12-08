@@ -8,8 +8,9 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='url(%23g)' opacity='0.18'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='url(%23g)' stroke-width='3.5' stroke-dasharray='8 4'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='24' fill='%23ffffff' letter-spacing='-1'%3EYF%3C/text%3E%3Ccircle cx='51' cy='13' r='5' fill='%2310b981' stroke='%230f172a' stroke-width='2'/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<!-- Firebase Compat SDKs (Works reliably on both local file:// and https://) -->
+<!-- Firebase Compat SDKs (App + Authentication + Cloud Firestore) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
   :root {
@@ -92,13 +93,13 @@
     position: relative;
     z-index: 2;
     width: 100%;
-    max-width: 430px;
-    background: rgba(15, 23, 42, 0.72);
+    max-width: 440px;
+    background: rgba(15, 23, 42, 0.75);
     backdrop-filter: blur(22px);
     -webkit-backdrop-filter: blur(22px);
     border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 22px;
-    padding: 36px 32px 30px;
+    padding: 34px 32px 28px;
     color: #f8fafc;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     animation: cardEntrance .7s cubic-bezier(.16, 1, .3, 1) forwards;
@@ -109,7 +110,7 @@
     inset: -1px;
     border-radius: 22px;
     padding: 1px;
-    background: linear-gradient(135deg, rgba(59,130,246,.7), rgba(6,182,212,.2), rgba(16,185,129,.6));
+    background: linear-gradient(135deg, rgba(59,130,246,.75), rgba(6,182,212,.22), rgba(16,185,129,.65));
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -131,7 +132,7 @@
 
   .login-emblem {
     width: 78px; height: 78px;
-    margin: 0 auto 16px;
+    margin: 0 auto 14px;
     position: relative;
     display: flex; align-items: center; justify-content: center;
   }
@@ -177,21 +178,21 @@
     font-size: 12.5px;
     color: #94a3b8;
     margin-top: 4px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .login-sync-status {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 6px 12px;
+    padding: 6px 13px;
     border-radius: 99px;
     background: rgba(16, 185, 129, 0.12);
     border: 1px solid rgba(16, 185, 129, 0.3);
     font-size: 11.5px;
     color: #6ee7b7;
     width: fit-content;
-    margin: 0 auto 22px;
+    margin: 0 auto 20px;
   }
   .pulse-dot {
     width: 8px; height: 8px; border-radius: 50%; background: #10b981;
@@ -204,35 +205,16 @@
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
   }
 
-  .login-field {
-    position: relative;
-    margin-bottom: 16px;
-  }
-  .login-field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: #cbd5e1;
-    margin-bottom: 6px;
-  }
-  .login-input-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-  .login-input-icon {
-    position: absolute;
-    left: 13px;
-    font-size: 15px;
-    opacity: .75;
-    pointer-events: none;
-  }
+  .login-field { position: relative; margin-bottom: 15px; }
+  .login-field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+  .login-input-wrap { position: relative; display: flex; align-items: center; }
+  .login-input-icon { position: absolute; left: 13px; font-size: 15px; opacity: .8; pointer-events: none; }
   .login-input {
     width: 100%;
     padding: 12px 42px 12px 40px;
     border-radius: 11px;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    background: rgba(2, 6, 23, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(2, 6, 23, 0.58);
     color: #fff;
     font-size: 14px;
     outline: none;
@@ -240,36 +222,44 @@
   }
   .login-input:focus {
     border-color: #38bdf8;
-    background: rgba(2, 6, 23, 0.8);
-    box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.2);
+    background: rgba(2, 6, 23, 0.85);
+    box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.22);
   }
   .login-eye {
-    position: absolute;
-    right: 12px;
-    background: none;
-    border: none;
-    color: #94a3b8;
-    cursor: pointer;
-    font-size: 15px;
-    padding: 4px;
+    position: absolute; right: 12px; background: none; border: none;
+    color: #94a3b8; cursor: pointer; font-size: 15px; padding: 4px;
   }
   .login-eye:hover { color: #fff; }
 
   .login-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12.5px;
-    color: #94a3b8;
-    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: #94a3b8; margin-bottom: 18px; gap: 8px;
   }
   .login-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .forgot-link {
+    background: none; border: none; color: #38bdf8; font-size: 12px;
+    cursor: pointer; font-weight: 600; padding: 0;
+  }
+  .forgot-link:hover { text-decoration: underline; color: #7dd3fc; }
+
   .login-err {
     display: none;
     background: rgba(239, 68, 68, 0.16);
-    border: 1px solid rgba(239, 68, 68, 0.45);
+    border: 1px solid rgba(239, 68, 68, 0.48);
     color: #fca5a5;
-    padding: 9px 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    text-align: center;
+    line-height: 1.45;
+  }
+  .login-ok {
+    display: none;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    padding: 10px 12px;
     border-radius: 9px;
     font-size: 12.5px;
     margin-bottom: 14px;
@@ -288,11 +278,11 @@
     position: relative;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
-    transition: transform .15s, box-shadow .2s;
+    transition: transform .15s, box-shadow .2s, opacity .2s;
     display: flex; align-items: center; justify-content: center; gap: 8px;
   }
   .login-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(14, 165, 233, 0.55); }
-  .login-btn:active { transform: translateY(0); }
+  .login-btn:disabled { opacity: .75; cursor: not-allowed; transform: none; }
   .login-btn.success-anim { background: linear-gradient(135deg, #059669, #10b981); }
   .login-spinner {
     width: 17px; height: 17px;
@@ -319,7 +309,7 @@
   #appShell.ready { opacity: 1; }
 
   .sidebar {
-    width: 264px;
+    width: 266px;
     background: var(--sidebar);
     color: #e2e8f0;
     display: flex;
@@ -378,6 +368,18 @@
     font-size: 12px;
     color: #94a3b8;
   }
+  .user-chip {
+    font-size: 11.5px;
+    color: #bae6fd;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    padding: 5px 9px;
+    border-radius: 7px;
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .sync-pill {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 5px 10px; border-radius: 99px;
@@ -392,31 +394,16 @@
   .sync-dot.offline { background: #f59e0b; }
   .sync-dot.error { background: #ef4444; }
 
-  .main {
-    margin-left: 264px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
+  .main { margin-left: 266px; flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .topbar {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     padding: 13px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; position: sticky; top: 0; z-index: 50;
   }
   .topbar-left { display: flex; align-items: center; gap: 12px; }
-  .menu-btn {
-    display: none;
-    background: none; border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 18px;
-  }
+  .menu-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 18px; }
   .page-title { font-size: 19px; font-weight: 700; color: var(--text); }
   .page-sub { font-size: 12px; color: var(--text-muted); }
   .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -426,17 +413,11 @@
   .section.active { display: block; animation: fadeIn .22s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Buttons */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    font-size: 13px; font-weight: 600;
-    cursor: pointer;
-    transition: all .15s;
-    text-decoration: none;
-    white-space: nowrap;
+    padding: 8px 14px; border-radius: 8px; border: 1px solid transparent;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s;
+    text-decoration: none; white-space: nowrap;
   }
   .btn-primary { background: var(--primary); color: #fff; }
   .btn-primary:hover { background: #1e40af; }
@@ -450,22 +431,8 @@
   .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 7px; }
   .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
 
-  /* KPI Grid */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 16px;
-    margin-bottom: 22px;
-  }
-  .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
-    position: relative;
-    overflow: hidden;
-  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
   .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--primary); }
   .kpi-card.green::before { background: var(--success); }
   .kpi-card.amber::before { background: var(--warning); }
@@ -477,32 +444,12 @@
 
   .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-bottom: 20px; }
   .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    margin-bottom: 18px;
-  }
-  .card-header {
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: var(--surface-2);
-    flex-wrap: wrap;
-  }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; margin-bottom: 18px; }
+  .card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); flex-wrap: wrap; }
   .card-header h3 { font-size: 14.5px; font-weight: 700; color: var(--text); }
   .card-body { padding: 18px; }
 
-  .alert-item {
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 11px 13px;
-    border-radius: 8px;
-    margin-bottom: 9px;
-    border: 1px solid transparent;
-    font-size: 13px;
-  }
+  .alert-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 13px; border-radius: 8px; margin-bottom: 9px; border: 1px solid transparent; font-size: 13px; }
   .alert-item.danger { background: var(--danger-bg); border-color: #fecaca; color: #7f1d1d; }
   .alert-item.warning { background: var(--warning-bg); border-color: #fde68a; color: #78350f; }
   .alert-item.info { background: var(--info-bg); border-color: #bae6fd; color: #0c4a6e; }
@@ -510,68 +457,26 @@
   .alert-item span { font-size: 12px; opacity: .9; }
 
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-  .tab {
-    padding: 7px 13px;
-    border-radius: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    font-size: 12.5px; font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all .15s;
-  }
+  .tab { padding: 7px 13px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all .15s; }
   .tab:hover { border-color: var(--primary); color: var(--primary); }
   .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .tab .cnt { display: inline-block; margin-left: 5px; background: rgba(0,0,0,.08); padding: 0 6px; border-radius: 99px; font-size: 11px; }
   .tab.active .cnt { background: rgba(255,255,255,.22); }
 
   .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  .input, .select, .textarea {
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text);
-    background: var(--surface);
-    font-family: inherit;
-    outline: none;
-    transition: border-color .15s;
-  }
+  .input, .select, .textarea { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); background: var(--surface); font-family: inherit; outline: none; transition: border-color .15s; }
   .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
   .search-input { flex: 1; min-width: 220px; }
 
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th {
-    text-align: left;
-    padding: 11px 12px;
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-size: 11.5px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    font-weight: 700;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
+  th { text-align: left; padding: 11px 12px; background: var(--surface-2); color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
   td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   tr:hover td { background: #f8fafc; }
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .asset-thumb {
-    width: 38px; height: 38px; border-radius: 7px; object-fit: cover;
-    border: 1px solid var(--border); cursor: pointer; background: #e2e8f0;
-    display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
-  }
+  .asset-thumb { width: 38px; height: 38px; border-radius: 7px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
   .asset-cell { display: flex; align-items: center; gap: 10px; }
-  .code-chip {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px;
-    background: #f1f5f9;
-    padding: 2px 6px;
-    border-radius: 5px;
-    color: #334155;
-    font-weight: 600;
-  }
+  .code-chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: #f1f5f9; padding: 2px 6px; border-radius: 5px; color: #334155; font-weight: 600; }
 
   .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
   .badge-green { background: var(--success-bg); color: #065f46; }
@@ -580,26 +485,9 @@
   .badge-blue { background: var(--primary-light); color: #1e40af; }
   .badge-gray { background: #e2e8f0; color: #475569; }
 
-  /* Modals */
-  .modal-backdrop {
-    position: fixed; inset: 0;
-    background: rgba(15,23,42,.58);
-    display: none; align-items: center; justify-content: center;
-    z-index: 200;
-    padding: 16px;
-    backdrop-filter: blur(3px);
-  }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.58); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; backdrop-filter: blur(3px); }
   .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--surface);
-    border-radius: 13px;
-    width: 100%;
-    max-width: 760px;
-    max-height: 92vh;
-    display: flex; flex-direction: column;
-    box-shadow: var(--shadow-lg);
-    overflow: hidden;
-  }
+  .modal { background: var(--surface); border-radius: 13px; width: 100%; max-width: 760px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden; }
   .modal.modal-sm { max-width: 450px; }
   .modal.modal-lg { max-width: 940px; }
   .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
@@ -614,11 +502,7 @@
   .form-group.full { grid-column: 1 / -1; }
   .form-group label { font-size: 12px; font-weight: 600; color: #334155; }
   .form-group .input, .form-group .select, .form-group .textarea { width: 100%; }
-  .form-section-title {
-    grid-column: 1 / -1;
-    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
-    color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-top: 6px;
-  }
+  .form-section-title { grid-column: 1 / -1; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-top: 6px; }
   .photo-preview-box { display: flex; align-items: center; gap: 14px; padding: 10px; border: 1px dashed #cbd5e1; border-radius: 8px; background: var(--surface-2); }
   .photo-preview-box img { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
 
@@ -628,11 +512,7 @@
   .kv-box .v { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 2px; }
 
   .toast-wrap { position: fixed; bottom: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; }
-  .toast {
-    background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 9px;
-    font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg);
-    display: flex; align-items: center; gap: 8px; animation: slideIn .2s ease;
-  }
+  .toast { background: #0f172a; color: #fff; padding: 11px 16px; border-radius: 9px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px; animation: slideIn .2s ease; }
   .toast.success { background: #065f46; }
   .toast.error { background: #991b1b; }
   @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -649,20 +529,7 @@
   .qr-info .cd { font-family: monospace; font-weight: 800; font-size: 13px; margin: 2px 0; }
   .qr-info .nm { font-weight: 700; color: #0f172a; }
 
-  .fb-banner {
-    display: none;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
-    padding: 12px 16px;
-    border-radius: 10px;
-    margin-bottom: 16px;
-    font-size: 13px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
+  .fb-banner { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 13px; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .fb-banner.show { display: flex; }
 
   #printArea { display: none; }
@@ -692,7 +559,7 @@
 </head>
 <body>
 
-<!-- ===================== ADVANCED ANIMATED LOGIN OVERLAY ===================== -->
+<!-- ===================== ADVANCED ANIMATED FIREBASE AUTH LOGIN ===================== -->
 <div id="loginOverlay">
   <canvas id="loginCanvas"></canvas>
   <div class="login-orb orb1"></div>
@@ -710,17 +577,18 @@
 
     <div class="login-sync-status" id="loginSyncPill">
       <span class="pulse-dot"></span>
-      <span id="loginSyncText">Connecting to Firebase Cloud...</span>
+      <span id="loginSyncText">Firebase Auth Ready — yenuflex-inventory</span>
     </div>
 
     <div class="login-err" id="loginError"></div>
+    <div class="login-ok" id="loginSuccess"></div>
 
-    <form onsubmit="handleLogin(event)">
+    <form onsubmit="handleFirebaseLogin(event)">
       <div class="login-field">
-        <label>Username / පරිශීලක නාමය</label>
+        <label>Firebase Email / ඊමේල් ලිපිනය</label>
         <div class="login-input-wrap">
-          <span class="login-input-icon">👤</span>
-          <input type="text" class="login-input" id="loginUser" placeholder="admin" autocomplete="username" required>
+          <span class="login-input-icon">📧</span>
+          <input type="email" class="login-input" id="loginEmail" placeholder="name@example.com" autocomplete="email" required>
         </div>
       </div>
 
@@ -735,17 +603,17 @@
 
       <div class="login-row">
         <label><input type="checkbox" id="loginRemember" checked> Keep me signed in</label>
-        <span style="color:#38bdf8;font-size:11.5px;">Firebase Live Sync</span>
+        <button type="button" class="forgot-link" onclick="handleForgotPassword()">මුරපදය අමතකද?</button>
       </div>
 
       <button type="submit" class="login-btn" id="loginSubmitBtn">
         <span class="login-spinner" id="loginSpinner"></span>
-        <span id="loginBtnLabel">Unlock ERP System →</span>
+        <span id="loginBtnLabel">Sign In with Firebase →</span>
       </button>
     </form>
 
     <div class="login-footer-note">
-      Project: <strong>yenuflex-inventory</strong> &bull; Multi-Device Real-Time Cloud
+      Firebase Authentication &bull; Multi-Device Real-Time Cloud Sync
     </div>
   </div>
 </div>
@@ -773,16 +641,17 @@
       <div class="nav-group">Reports &amp; Security</div>
       <div class="nav-item" data-view="reports">🖨️ Reports &amp; QR Labels</div>
       <div class="nav-item" data-view="audit">🛡️ Deletion Audit Log</div>
-      <div class="nav-item" data-view="settings">⚙️ Settings, Login &amp; Backup</div>
+      <div class="nav-item" data-view="settings">⚙️ Settings, Account &amp; Backup</div>
     </nav>
     <div class="sidebar-footer">
+      <div class="user-chip" id="sidebarUserEmail" title="Signed-in Firebase User">👤 Not signed in</div>
       <div class="sync-pill" onclick="openFirebaseGuide()" title="Click for Firebase Sync Info">
         <span class="sync-dot syncing" id="syncDot"></span>
         <span id="syncStatusText">Connecting Firebase...</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span>Currency: <strong>LKR (Rs.)</strong></span>
-        <button class="btn btn-xs" style="background:rgba(239,68,68,.2);color:#fca5a5;" onclick="logoutERP()">🔒 Lock</button>
+        <button class="btn btn-xs" style="background:rgba(239,68,68,.22);color:#fca5a5;" onclick="logoutERP()">🔒 Logout</button>
       </div>
     </div>
   </aside>
@@ -799,12 +668,11 @@
       <div class="topbar-actions">
         <button class="btn btn-outline btn-sm" onclick="openRepairModal()">🔧 Log Repair</button>
         <button class="btn btn-primary btn-sm" onclick="openAssetModal()">＋ Add Asset</button>
-        <button class="btn btn-outline btn-sm" onclick="logoutERP()" title="Lock / Logout">🔒</button>
+        <button class="btn btn-outline btn-sm" onclick="logoutERP()" title="Sign Out">🔒</button>
       </div>
     </header>
 
     <main class="content">
-      <!-- Firebase Permission/Setup Warning Banner -->
       <div class="fb-banner" id="fbErrorBanner">
         <div>
           <strong>⚠️ Firebase Firestore Sync Warning:</strong>
@@ -1025,7 +893,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Date &amp; Time</th><th>Record Type</th><th>Code / Ref</th><th>Item Name</th><th class="num">Value</th><th>Reason Given</th></tr>
+                <tr><th>Date &amp; Time</th><th>Record Type</th><th>Code / Ref</th><th>Item Name</th><th class="num">Value</th><th>Deleted By &amp; Reason</th></tr>
               </thead>
               <tbody id="auditTableBody"></tbody>
             </table>
@@ -1033,11 +901,11 @@
         </div>
       </section>
 
-      <!-- 8. SETTINGS, LOGIN SECURITY & BACKUP -->
+      <!-- 8. SETTINGS, ACCOUNT & BACKUP -->
       <section class="section" id="view-settings">
         <div class="grid-equal">
           <div class="card">
-            <div class="card-header"><h3>🏢 Company, Login &amp; PIN Security</h3></div>
+            <div class="card-header"><h3>🏢 Company &amp; Security PIN Settings</h3></div>
             <div class="card-body">
               <div class="form-grid">
                 <div class="form-group full">
@@ -1060,18 +928,15 @@
                   <label>Admin Delete PIN (Default: 1234)</label>
                   <input type="password" class="input" id="setAdminPin" placeholder="Leave blank to keep current">
                 </div>
-                <div class="form-section-title">Login Credentials (Synced Across All Devices)</div>
-                <div class="form-group">
-                  <label>Login Username (Default: admin)</label>
-                  <input type="text" class="input" id="setLoginUser">
-                </div>
-                <div class="form-group">
-                  <label>New Login Password</label>
-                  <input type="password" class="input" id="setLoginPass" placeholder="Leave blank to keep current">
+                <div class="form-section-title">Signed-in Firebase Auth Account</div>
+                <div class="form-group full">
+                  <label>Active Firebase Email</label>
+                  <input type="text" class="input" id="setAuthEmail" readonly style="background:#f1f5f9;font-weight:600;">
                 </div>
               </div>
-              <div style="margin-top:16px;">
-                <button class="btn btn-primary" onclick="saveCompanySettings()">💾 Save &amp; Sync Settings to Firebase</button>
+              <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="saveCompanySettings()">💾 Save Settings to Firebase</button>
+                <button class="btn btn-outline" onclick="sendResetToCurrentUser()">🔑 Send Password Reset Email</button>
               </div>
             </div>
           </div>
@@ -1081,7 +946,8 @@
             <div class="card-body">
               <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:12px;margin-bottom:14px;font-size:12.5px;color:#1e3a8a;">
                 <strong>Connected Firebase Project:</strong> <code>yenuflex-inventory</code><br>
-                <strong>Mode:</strong> Real-Time Cloud Firestore Multi-Device Sync<br>
+                <strong>Auth:</strong> Firebase Email &amp; Password Authentication<br>
+                <strong>Database:</strong> Cloud Firestore Real-Time Multi-Device Sync<br>
                 <span id="settingsSyncDetail">Listening for live updates...</span>
               </div>
               <div style="display:flex;flex-direction:column;gap:10px;">
@@ -1091,7 +957,7 @@
                   <input type="file" accept=".json" style="display:none;" onchange="restoreJSONBackup(event)">
                 </label>
                 <button class="btn btn-outline" onclick="loadSampleDemoData()">🧪 Load Sample Factory Data (Moulds, Press, Office)</button>
-                <button class="btn btn-outline" onclick="openFirebaseGuide()">📘 Firebase Firestore Setup / Rules Guide</button>
+                <button class="btn btn-outline" onclick="openFirebaseGuide()">📘 Firebase Auth &amp; Firestore Rules Guide</button>
                 <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;">
                 <button class="btn btn-danger btn-sm" onclick="requestPinAction('RESET_ALL', null)">🗑️ Clear All Cloud Data (PIN Required)</button>
               </div>
@@ -1376,25 +1242,24 @@
 <div class="modal-backdrop" id="fbGuideModal">
   <div class="modal">
     <div class="modal-header">
-      <h3>☁️ Firebase Firestore Real-Time Sync Setup Guide</h3>
+      <h3>☁️ Firebase Auth &amp; Firestore Setup Guide</h3>
       <button class="modal-close" onclick="closeModal('fbGuideModal')">&times;</button>
     </div>
     <div class="modal-body" style="font-size:13.5px;line-height:1.65;">
-      <p style="margin-bottom:10px;">ඔබගේ <strong>yenuflex-inventory</strong> Firebase project එක දැනටමත් මෙම HTML එකට සම්බන්ධ කර ඇත. Data සැණෙකින් අනෙක් devices වලට sync වීමට Firebase Console එකේ මෙම පියවර 2 සම්පූර්ණ කර තිබිය යුතුය:</p>
+      <p style="margin-bottom:10px;"><strong>yenuflex-inventory</strong> Firebase project එක සම්පූර්ණයෙන්ම මෙයට සම්බන්ධ කර ඇත. Login සහ Real-Time Sync නිවැරදිව වැඩ කිරීමට:</p>
       <ol style="padding-left:20px;margin-bottom:14px;">
-        <li><strong>Firebase Console</strong> (<a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a>) වෙත ගොස් <strong>yenuflex-inventory</strong> project එක තෝරන්න.</li>
-        <li>වම් පැත්තේ <strong>Build → Firestore Database</strong> click කර, <strong>Create database</strong> ඔබා <strong>Start in test mode</strong> (හෝ පහත Rules) සක්‍රිය කරන්න.</li>
+        <li><strong>Authentication → Sign-in method:</strong> <strong>Email/Password</strong> enable කර, <strong>Users</strong> tab එකේ ඔබගේ Email සහ Password එකතු කර තිබිය යුතුය.</li>
+        <li><strong>Firestore Database → Rules:</strong> ලොග් වූ පරිශීලකයන්ට පමණක් ආරක්ෂිතව දත්ත බැලීමට හා ලිවීමට පහත Rules දමා <strong>Publish</strong> කරන්න:</li>
       </ol>
-      <p style="font-weight:700;margin-bottom:6px;">Firestore Database → Rules tab එකේ තිබිය යුතු code එක:</p>
       <pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null;
     }
   }
 }</pre>
-      <p style="margin-top:10px;color:var(--text-muted);font-size:12px;">මෙය Publish කළ පසු ඔබ PC එකේ හෝ Phone එකේ add/edit/delete කරන ඕනෑම දෙයක් තත්පරයෙන් අනෙක් සියලුම devices වල auto-update වේ.</p>
+      <p style="margin-top:10px;color:var(--text-muted);font-size:12px;">මෙම Rules යෙදූ විට Firebase Email/Password මඟින් ලොග් වූ ඔබගේ devices වලට පමණක් දත්ත සැණෙකින් sync වේ.</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-primary" onclick="closeModal('fbGuideModal')">හරි, තේරුණා</button>
@@ -1402,14 +1267,10 @@ service cloud.firestore {
   </div>
 </div>
 
-<!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
   <img id="lightboxImg" src="" alt="Asset Preview">
 </div>
-
-<!-- PRINT AREA -->
 <div id="printArea"></div>
-<!-- TOASTS -->
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
@@ -1423,15 +1284,17 @@ const firebaseConfig = {
   appId: "1:991582404709:web:dff1cdfb84d438c6b3868c"
 };
 
+let auth = null;
 let db = null;
-let firebaseOnline = false;
+let currentUser = null;
+let firestoreUnsubs = [];
+
 const COL_ASSETS    = 'yenuflex_assets';
 const COL_REPAIRS   = 'yenuflex_repairs';
 const COL_SUPPLIERS = 'yenuflex_suppliers';
 const COL_AUDIT     = 'yenuflex_audit_logs';
 const COL_META      = 'yenuflex_meta';
-const LOCAL_CACHE   = 'yenuflex_erp_cache_v3';
-const SESSION_KEY   = 'yenuflex_erp_auth_v3';
+const LOCAL_CACHE   = 'yenuflex_erp_cache_v4';
 
 const CATEGORIES = [
   { key: 'Moulds', prefix: 'YNF-MLD', icon: '🔩', defaultLife: 10 },
@@ -1448,9 +1311,7 @@ let state = {
     companyAddress: 'Dompe, Sri Lanka',
     companyPhone: '',
     repairThreshold: 30,
-    adminPin: '1234',
-    loginUser: 'admin',
-    loginPass: 'yenuflex123'
+    adminPin: '1234'
   },
   assets: [],
   repairs: [],
@@ -1461,7 +1322,6 @@ let state = {
 let currentCategoryTab = 'ALL';
 let pendingPinAction = null;
 let chartInstances = {};
-let isAuthenticated = false;
 
 // ===================== 2. ANIMATED LOGIN BACKGROUND =====================
 (function initLoginCanvas() {
@@ -1526,61 +1386,115 @@ function toggleLoginPassword() {
   inp.type = inp.type === 'password' ? 'text' : 'password';
 }
 
-function handleLogin(e) {
+function mapFirebaseAuthError(err) {
+  const code = err?.code || '';
+  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+    return 'ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි! Firebase Authentication වල add කරපු නිවැරදි Email & Password ඇතුළත් කරන්න.';
+  }
+  if (code === 'auth/invalid-email') return 'වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න.';
+  if (code === 'auth/too-many-requests') return 'වැරදි උත්සාහයන් වැඩියි. මිනිත්තු කිහිපයකින් නැවත උත්සාහ කරන්න.';
+  if (code === 'auth/user-disabled') return 'මෙම ගිණුම Firebase මඟින් අක්‍රිය කර ඇත.';
+  if (code === 'auth/operation-not-allowed') return 'Firebase Console → Authentication → Sign-in method වල Email/Password Enable කර නැත.';
+  if (code === 'auth/network-request-failed') return 'අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.';
+  return 'Login දෝෂය: ' + (err?.message || code);
+}
+
+async function handleFirebaseLogin(e) {
   e.preventDefault();
-  const user = document.getElementById('loginUser').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value;
   const remember = document.getElementById('loginRemember').checked;
   const errEl = document.getElementById('loginError');
+  const okEl = document.getElementById('loginSuccess');
   const card = document.getElementById('loginCard');
   const btn = document.getElementById('loginSubmitBtn');
   const spin = document.getElementById('loginSpinner');
   const lbl = document.getElementById('loginBtnLabel');
 
   errEl.style.display = 'none';
+  okEl.style.display = 'none';
+
+  if (!auth) {
+    errEl.textContent = 'Firebase SDK load වී නැත. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර page එක reload කරන්න.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
   spin.style.display = 'inline-block';
-  lbl.textContent = 'Verifying Credentials...';
+  lbl.textContent = 'Signing in to Firebase...';
 
-  setTimeout(() => {
-    const validUser = (state.settings.loginUser || 'admin').toLowerCase();
-    const validPass = state.settings.loginPass || 'yenuflex123';
-
-    if (user.toLowerCase() === validUser && pass === validPass) {
-      spin.style.display = 'none';
-      btn.classList.add('success-anim');
-      lbl.textContent = '✓ Access Granted!';
-      isAuthenticated = true;
-      if (remember) localStorage.setItem(SESSION_KEY, '1');
-      else sessionStorage.setItem(SESSION_KEY, '1');
-
-      setTimeout(() => {
-        document.getElementById('loginOverlay').classList.add('hidden');
-        document.getElementById('appShell').classList.add('ready');
-        renderAll();
-        toast('Welcome to Yenuflex Rubber Products ERP!', 'success');
-      }, 420);
-    } else {
-      spin.style.display = 'none';
-      lbl.textContent = 'Unlock ERP System →';
-      errEl.textContent = 'වැරදි Username හෝ Password එකක්! නැවත පරීක්ෂා කරන්න.';
-      errEl.style.display = 'block';
-      card.classList.remove('shake');
-      void card.offsetWidth;
-      card.classList.add('shake');
+  try {
+    // Try setting persistence (safe fallback on file:// protocol if restricted)
+    try {
+      const persistMode = remember
+        ? firebase.auth.Auth.Persistence.LOCAL
+        : firebase.auth.Auth.Persistence.SESSION;
+      await auth.setPersistence(persistMode);
+    } catch (pErr) {
+      console.warn('Auth persistence fallback:', pErr.code);
     }
-  }, 420);
+
+    await auth.signInWithEmailAndPassword(email, pass);
+
+    spin.style.display = 'none';
+    btn.classList.add('success-anim');
+    lbl.textContent = '✓ Firebase Authenticated!';
+  } catch (err) {
+    console.error('Firebase login error:', err);
+    btn.disabled = false;
+    spin.style.display = 'none';
+    btn.classList.remove('success-anim');
+    lbl.textContent = 'Sign In with Firebase →';
+    errEl.textContent = mapFirebaseAuthError(err);
+    errEl.style.display = 'block';
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
 }
 
-function logoutERP() {
-  isAuthenticated = false;
-  localStorage.removeItem(SESSION_KEY);
-  sessionStorage.removeItem(SESSION_KEY);
-  const btn = document.getElementById('loginSubmitBtn');
-  btn.classList.remove('success-anim');
-  document.getElementById('loginBtnLabel').textContent = 'Unlock ERP System →';
-  document.getElementById('loginPass').value = '';
-  document.getElementById('loginOverlay').classList.remove('hidden');
-  document.getElementById('appShell').classList.remove('ready');
+async function handleForgotPassword() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const errEl = document.getElementById('loginError');
+  const okEl = document.getElementById('loginSuccess');
+  errEl.style.display = 'none';
+  okEl.style.display = 'none';
+
+  if (!email) {
+    errEl.textContent = 'මුරපදය reset කිරීමට පළමුව ඔබගේ Email ලිපිනය ඉහත කොටුවේ සටහන් කරන්න.';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    await auth.sendPasswordResetEmail(email);
+    okEl.textContent = `Password reset link එක ${email} වෙත යවන ලදී. ඔබගේ Inbox (හෝ Spam) පරීක්ෂා කරන්න.`;
+    okEl.style.display = 'block';
+  } catch (err) {
+    errEl.textContent = mapFirebaseAuthError(err);
+    errEl.style.display = 'block';
+  }
+}
+
+async function sendResetToCurrentUser() {
+  if (!currentUser || !currentUser.email) return;
+  try {
+    await auth.sendPasswordResetEmail(currentUser.email);
+    toast(`Password reset email sent to ${currentUser.email}`, 'success');
+  } catch (err) {
+    toast(mapFirebaseAuthError(err), 'error');
+  }
+}
+
+async function logoutERP() {
+  if (!auth) return;
+  try {
+    stopFirestoreListeners();
+    await auth.signOut();
+    toast('Signed out securely.');
+  } catch (err) {
+    toast('Logout error: ' + err.message, 'error');
+  }
 }
 
 // ===================== 3. LOCAL CACHE & REAL-TIME FIREBASE SYNC =====================
@@ -1605,11 +1519,9 @@ function saveLocalCache() {
 function setSyncStatus(mode, text) {
   const dot = document.getElementById('syncDot');
   const lbl = document.getElementById('syncStatusText');
-  const loginTxt = document.getElementById('loginSyncText');
   const detail = document.getElementById('settingsSyncDetail');
   if (dot) dot.className = 'sync-dot ' + mode;
   if (lbl) lbl.textContent = text;
-  if (loginTxt) loginTxt.textContent = text;
   if (detail) detail.textContent = text + ' (' + new Date().toLocaleTimeString() + ')';
 }
 
@@ -1627,84 +1539,127 @@ function showFirebaseError(err) {
   setSyncStatus('error', 'Firestore Error — Click Help');
 }
 
-function initFirebaseRealtime() {
-  if (typeof firebase === 'undefined') {
-    setSyncStatus('offline', 'Offline Mode (SDK Unavailable)');
-    return;
-  }
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    db = firebase.firestore();
+function stopFirestoreListeners() {
+  firestoreUnsubs.forEach(fn => { try { fn(); } catch (e) {} });
+  firestoreUnsubs = [];
+}
 
-    // Enable offline persistence for multi-device / offline queueing
-    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
-      console.warn('Offline persistence note:', err.code);
-    });
+function startFirestoreListeners() {
+  stopFirestoreListeners();
+  if (!db) return;
 
-    const handleSnapErr = err => {
-      console.error('Firestore snapshot error:', err);
-      firebaseOnline = false;
-      showFirebaseError(err);
-    };
+  setSyncStatus('syncing', 'Syncing with Firestore...');
 
-    const markSynced = () => {
-      firebaseOnline = true;
-      document.getElementById('fbErrorBanner').classList.remove('show');
-      setSyncStatus('', 'Firebase Live Sync Active ✓');
-      saveLocalCache();
-      if (isAuthenticated) renderAll();
-    };
+  const handleSnapErr = err => {
+    console.error('Firestore snapshot error:', err);
+    showFirebaseError(err);
+  };
 
-    // 1. Live Settings Listener
+  const markSynced = () => {
+    document.getElementById('fbErrorBanner').classList.remove('show');
+    setSyncStatus('', 'Firebase Live Sync Active ✓');
+    saveLocalCache();
+    if (currentUser) renderAll();
+  };
+
+  firestoreUnsubs.push(
     db.collection(COL_META).doc('settings').onSnapshot(doc => {
       if (doc.exists) {
         state.settings = { ...state.settings, ...doc.data() };
-        saveLocalCache();
-        if (isAuthenticated) {
-          document.getElementById('pageSub').textContent = (state.settings.companyName || 'Yenuflex Rubber Products') + ' — Real-Time Cloud Synced';
-        }
       } else {
-        // Initialize default settings doc in cloud once
         db.collection(COL_META).doc('settings').set(state.settings, { merge: true }).catch(() => {});
       }
       markSynced();
-    }, handleSnapErr);
+    }, handleSnapErr)
+  );
 
-    // 2. Live Assets Listener (instant cross-device updates)
+  firestoreUnsubs.push(
     db.collection(COL_ASSETS).onSnapshot(snap => {
       const list = [];
       snap.forEach(d => list.push({ id: d.id, ...d.data() }));
       state.assets = list;
       markSynced();
-    }, handleSnapErr);
+    }, handleSnapErr)
+  );
 
-    // 3. Live Repairs Listener
+  firestoreUnsubs.push(
     db.collection(COL_REPAIRS).onSnapshot(snap => {
       const list = [];
       snap.forEach(d => list.push({ id: d.id, ...d.data() }));
       state.repairs = list;
       markSynced();
-    }, handleSnapErr);
+    }, handleSnapErr)
+  );
 
-    // 4. Live Suppliers Listener
+  firestoreUnsubs.push(
     db.collection(COL_SUPPLIERS).onSnapshot(snap => {
       const list = [];
       snap.forEach(d => list.push({ id: d.id, ...d.data() }));
       state.suppliers = list;
       markSynced();
-    }, handleSnapErr);
+    }, handleSnapErr)
+  );
 
-    // 5. Live Audit Logs Listener
+  firestoreUnsubs.push(
     db.collection(COL_AUDIT).onSnapshot(snap => {
       const list = [];
       snap.forEach(d => list.push({ id: d.id, ...d.data() }));
       list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       state.auditLogs = list;
       markSynced();
-    }, handleSnapErr);
+    }, handleSnapErr)
+  );
+}
 
+function initFirebase() {
+  if (typeof firebase === 'undefined') {
+    document.getElementById('loginSyncText').textContent = 'Offline — Cannot load Firebase SDK';
+    setSyncStatus('offline', 'SDK Unavailable');
+    return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+
+    db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+      console.warn('Offline persistence note:', err.code);
+    });
+
+    auth.onAuthStateChanged(user => {
+      currentUser = user;
+      const btn = document.getElementById('loginSubmitBtn');
+      const spin = document.getElementById('loginSpinner');
+      const lbl = document.getElementById('loginBtnLabel');
+
+      if (user) {
+        document.getElementById('sidebarUserEmail').textContent = '👤 ' + (user.email || 'Authenticated User');
+        document.getElementById('sidebarUserEmail').title = user.email || '';
+        setTimeout(() => {
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('appShell').classList.add('ready');
+          btn.disabled = false;
+          spin.style.display = 'none';
+          btn.classList.remove('success-anim');
+          lbl.textContent = 'Sign In with Firebase →';
+        }, 280);
+        startFirestoreListeners();
+        renderAll();
+      } else {
+        stopFirestoreListeners();
+        document.getElementById('sidebarUserEmail').textContent = '👤 Not signed in';
+        document.getElementById('loginPass').value = '';
+        btn.disabled = false;
+        spin.style.display = 'none';
+        btn.classList.remove('success-anim');
+        lbl.textContent = 'Sign In with Firebase →';
+        document.getElementById('loginOverlay').classList.remove('hidden');
+        document.getElementById('appShell').classList.remove('ready');
+      }
+    });
   } catch (err) {
     console.error('Firebase init failed:', err);
+    document.getElementById('loginSyncText').textContent = 'Firebase Init Error';
     showFirebaseError(err);
   }
 }
@@ -1713,12 +1668,16 @@ async function fbSetDoc(col, docId, data) {
   setSyncStatus('syncing', 'Syncing to Firebase...');
   if (!db) { saveLocalCache(); return; }
   try {
-    await db.collection(col).doc(docId).set({ ...data, _updatedAt: Date.now() });
+    await db.collection(col).doc(docId).set({
+      ...data,
+      _updatedAt: Date.now(),
+      _updatedBy: currentUser?.email || 'unknown'
+    });
     setSyncStatus('', 'Firebase Live Sync Active ✓');
   } catch (err) {
     console.error('Write error:', err);
     showFirebaseError(err);
-    toast('Saved locally — Firebase write failed: ' + err.code, 'error');
+    toast('Firebase write failed: ' + err.code, 'error');
   }
 }
 
@@ -1804,7 +1763,7 @@ const VIEW_META = {
   suppliers: ['Suppliers & Repair Workshops', 'Auto-compiled Vendor Spend & Contact Directory'],
   reports:   ['Reports & QR Asset Tags', 'Print A4 Management PDFs & Asset Code Stickers'],
   audit:     ['Deletion Audit Log', 'PIN-Protected Accountability Record'],
-  settings:  ['Settings, Login & Backup', 'Company Profile, Login Password, PIN & Firebase Sync']
+  settings:  ['Settings, Account & Backup', 'Company Profile, Firebase Account, PIN & Backup']
 };
 
 function switchView(view) {
@@ -2219,7 +2178,6 @@ async function saveAsset(e) {
     notes: document.getElementById('aNotes').value.trim()
   };
 
-  // Optimistic local update + immediate Firebase write
   if (id) {
     const idx = state.assets.findIndex(x => x.id === id);
     if (idx !== -1) state.assets[idx] = obj;
@@ -2677,7 +2635,13 @@ async function confirmPinAction() {
   if (pin !== expectedPin) { toast('Incorrect Admin PIN!', 'error'); return; }
 
   const { actionType, targetId } = pendingPinAction;
-  const logEntry = { id: uid('aud'), timestamp: Date.now(), time: new Date().toLocaleString(), reason };
+  const logEntry = {
+    id: uid('aud'),
+    timestamp: Date.now(),
+    time: new Date().toLocaleString(),
+    user: currentUser?.email || 'Admin',
+    reason
+  };
 
   if (actionType === 'DELETE_ASSET') {
     const a = state.assets.find(x => x.id === targetId);
@@ -2747,7 +2711,7 @@ function renderAuditView() {
       <td><span class="code-chip">${escapeHtml(l.ref)}</span></td>
       <td>${escapeHtml(l.name)}</td>
       <td class="num">${fmtRs(l.value)}</td>
-      <td>${escapeHtml(l.reason)}</td>
+      <td>${escapeHtml(l.reason)} ${l.user ? `<div style="font-size:11px;color:var(--text-muted)">By: ${escapeHtml(l.user)}</div>` : ''}</td>
     </tr>
   `).join('');
 }
@@ -2759,8 +2723,7 @@ function renderSettingsView() {
   document.getElementById('setCompanyPhone').value = state.settings.companyPhone || '';
   document.getElementById('setRepairThreshold').value = state.settings.repairThreshold || 30;
   document.getElementById('setAdminPin').value = '';
-  document.getElementById('setLoginUser').value = state.settings.loginUser || 'admin';
-  document.getElementById('setLoginPass').value = '';
+  document.getElementById('setAuthEmail').value = currentUser?.email || 'Not signed in';
 }
 
 async function saveCompanySettings() {
@@ -2768,7 +2731,6 @@ async function saveCompanySettings() {
   state.settings.companyAddress = document.getElementById('setCompanyAddress').value.trim();
   state.settings.companyPhone = document.getElementById('setCompanyPhone').value.trim();
   state.settings.repairThreshold = parseInt(document.getElementById('setRepairThreshold').value, 10) || 30;
-  state.settings.loginUser = document.getElementById('setLoginUser').value.trim() || 'admin';
 
   const newPin = document.getElementById('setAdminPin').value.trim();
   if (newPin) {
@@ -2776,17 +2738,11 @@ async function saveCompanySettings() {
     state.settings.adminPin = newPin;
     document.getElementById('setAdminPin').value = '';
   }
-  const newPass = document.getElementById('setLoginPass').value;
-  if (newPass) {
-    if (newPass.length < 4) { toast('Login Password must be at least 4 characters.', 'error'); return; }
-    state.settings.loginPass = newPass;
-    document.getElementById('setLoginPass').value = '';
-  }
 
   saveLocalCache();
   await fbSetDoc(COL_META, 'settings', state.settings);
   renderAll();
-  toast('Settings & Login credentials synced to Firebase!', 'success');
+  toast('Settings synced to Firebase!', 'success');
 }
 
 async function loadSampleDemoData() {
@@ -2872,14 +2828,7 @@ function renderAll() {
 
 // Boot
 loadLocalCache();
-initFirebaseRealtime();
-
-if (localStorage.getItem(SESSION_KEY) === '1' || sessionStorage.getItem(SESSION_KEY) === '1') {
-  isAuthenticated = true;
-  document.getElementById('loginOverlay').classList.add('hidden');
-  document.getElementById('appShell').classList.add('ready');
-  renderAll();
-}
+initFirebase();
 </script>
 </body>
 </html>
